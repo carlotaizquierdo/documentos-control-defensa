@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentos de control defensa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: herramienta de cumplimiento para un equipo de licencias
+   IDEA hoja de criterio de un despacho: pregunta, respuesta y norma al margen
+   PICTURE la ficha de resultado grande, que cambia con cada respuesta; abajo el árbol completo
+   COLOUR rosa pálido de fondo, tinta, teal para el documento exigido, granate para lo excluido
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT portátil: preguntas a la izquierda, ficha a la derecha; móvil: título, ficha, preguntas */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#271d19);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#5e5450,#b9aca6);--line:light-dark(#e8c4ba,#43342e);--teal:light-dark(#0d7680,#4fb3bc);--claret:light-dark(#990f3d,#e66a8f);--amber:light-dark(#8a5a00,#e3b45c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+.lede{color:var(--mute);max-width:70ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--teal)}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);margin-top:20px;align-items:start}
+.q{background:var(--card);border:1px solid var(--line);padding:18px}
+.field{margin-bottom:16px}
+.field>span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:8px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--teal)}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.res{border-top:6px solid var(--teal);background:var(--card);padding:clamp(18px,2.5vw,28px);position:sticky;top:64px}
+.res.ex{border-top-color:var(--mute)}
+.res .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;background:var(--teal);color:var(--bg)}
+.res .doc{font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 6px;color:var(--teal)}
+.res.ex .doc{color:var(--ink)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-weight:500}
+.res ul{margin:6px 0 12px;padding-left:20px;font-size:15px}
+.res li{margin-bottom:4px}
+.no{color:var(--claret)}
+.warn{border-left:4px solid var(--amber);padding:8px 12px;background:color-mix(in srgb,var(--amber) 10%,transparent);font-size:15px;margin:10px 0}
+.copy{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.alt{background:var(--card);border-top:2px solid var(--ink)}
+.trees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:18px}
+.tree h3{font-size:20px;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.node{border-left:3px solid var(--ink);padding:2px 0 14px 16px;position:relative}
+.node:before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--ink)}
+.node:last-child{border-left-color:transparent}
+.node b{display:block;font-size:16px;margin-bottom:6px}
+.br{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.br div{border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:15px}
+.br em{font-style:normal;font-weight:700}
+.br .d{color:var(--teal);font-weight:700}
+.br small{display:block;color:var(--mute);font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chips span{border:1px solid var(--line);background:var(--card);padding:4px 9px;font-size:14px;white-space:nowrap}
+.chips span.f{border-color:var(--amber);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-size:14px}
+ol.cat{margin:6px 0;padding-left:22px;font-size:15px}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:var(--teal)}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.trees,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.res{transition:border-color .25s}.res .doc{animation:in .3s ease}}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.why{margin-top:10px;font-size:14px;line-height:1.5;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+.kv{grid-template-columns:7.5em minmax(0,1fr)}
+#cls td:first-child{min-width:12em}#cls td{font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="#asistente">Asistente</a><a href="#esquema">Esquema completo</a><a href="#licencias">Licencias</a><a href="#clasificador">Clasificador</a><a href="#anexos">Países V.2</a><a href="#reglas">Quién y dónde</a></div></nav>
+
+<section class="band" id="asistente"><div class="wrap">
+<h1>Qué documento de control lleva cada operación</h1>
+<p class="lede">Elige la operación y el material concreto. La ficha te da el documento, quién lo emite, qué tiene que decir y dónde se presenta. Todo lo necesario está en esta página.</p>
+<div class="tool">
+<form class="q" id="f" onsubmit="return false">
+<div class="field"><span>Operación</span><div class="seg" id="op"><button type="button" data-v="exp">Exportación / expedición</button><button type="button" data-v="imp">Importación / introducción</button></div></div>
+<div class="field"><span><label for="caso">Tipo de operación</label></span><select id="caso"></select><div class="why" id="whyCaso"></div></div>
+<div class="field"><span><label for="item">¿Qué material es?</label></span><select id="item"></select>
+<div class="why" id="why"></div></div>
+<div class="field" id="fPais"><span><label for="pais">País de destino</label></span><select id="pais"></select></div>
+<div class="field" id="fOrig" hidden><span>Origen de la mercancía</span><div class="seg" id="orig"><button type="button" data-v="ue">Otro país de la UE</button><button type="button" data-v="ext">Fuera de la UE</button></div></div>
+<div class="field" id="fPide" hidden><span>¿El país exportador pide un documento español?</span><div class="seg" id="pide"><button type="button" data-v="cii">Pide CII</button><button type="button" data-v="cud">Pide CUD o certificado de usuario final</button><button type="button" data-v="no">No pide nada</button></div></div>
+<div class="field"><span>Excepciones</span>
+<label class="chk" id="lExe"><input type="checkbox" id="exe"> La JIMDDU nos ha eximido del documento de control en esta operación</label></div>
+</form>
+<div class="res" id="res" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="esquema"><div class="wrap">
+<h2>El árbol completo, de una vez</h2>
+<p class="lede">Cada operación lleva un solo documento de control: CII, CUD y DUD se excluyen entre sí. La licencia y los requisitos del último paso se suman siempre.</p>
+<div class="trees">
+<div class="tree"><h3>Exportación y expedición</h3>
+<div class="node"><b>¿Misión de las FAS o FCSE?</b><div class="br"><div><em>Sí:</em> <span class="d">sin licencia ni documento</span></div><div><em>No:</em> sigue</div></div></div>
+<div class="node"><b>¿La JIMDDU ha eximido del documento?</b><div class="br"><div><em>Sí:</em> <span class="d">licencia sin documento de control</span></div><div><em>No:</em> sigue</div></div></div>
+<div class="node"><b>¿Qué material es?</b><div class="br">
+<div><em>Arma de guerra u otro material policial o antidisturbios</em>, a un país del anexo V.2: <span class="d">CII</span> emitido por las autoridades del país importador<small>Alemania, Francia, Portugal y Eslovenia no emiten CII: se presenta DUD</small></div>
+<div><em>Arma de guerra u otro material policial o antidisturbios</em>, a un país fuera del V.2: <span class="d">CUD</span> de la autoridad competente del destino, legalizado por vía diplomática o con Apostilla</div>
+<div><em>Material de defensa que no es arma de guerra</em>: <span class="d">DUD VI.21</span> firmada por el destinatario final<small>Visado del Estado de destino solo si lo pide la JIMDDU</small></div>
+<div><em>Arma de fuego civil, sus piezas, munición o visores</em>: <span class="d">DUD VI.21</span> firmada por el destinatario final</div>
+<div><em>Doble uso</em>: <span class="d">DUD VI.20</span> firmada por el destinatario final<small>Con visado si son químicos de la Lista 3 a un Estado no parte de la Convención de Armas Químicas, o si lo pide la JIMDDU</small></div>
+</div></div>
+<div class="node"><b>Siempre, además</b><div class="br"><div>Licencia individual (12 meses, prorrogable 2 veces) o global (3 años, prorrogable 2 veces)</div><div>También en <b>expediciones a la UE</b>: las controla España, así que llevan licencia española (o licencia general LG) y documento de control</div><div>Copia en la sede de la SEC y original en papel a SGCOMSDUD. El documento vale 6 meses y no se puede ceder</div></div></div>
+</div>
+<div class="tree"><h3>Importación e introducción</h3>
+<div class="node"><b>¿Misión de las FAS o FCSE?</b><div class="br"><div><em>Sí:</em> <span class="d">sin licencia</span></div><div><em>No:</em> sigue</div></div></div>
+<div class="node"><b>¿Necesita licencia de importación española?</b><div class="br">
+<div><em>Arma de guerra</em> desde fuera de la UE: <span class="d">sí</span></div>
+<div><em>Visores nocturnos o térmicos para armas civiles</em>: <span class="d">sí</span>, también desde la UE</div><div><em>Doble uso de las listas de importación</em> (ver clasificador): <span class="d">sí</span>; desde la UE también los químicos y el material contra artefactos explosivos</div>
+<div><em>Arma de fuego civil, piezas y munición</em>: se tramita por el Reglamento de Armas (Guardia Civil)</div>
+<div><em>Desde otro país de la UE</em>: sin licencia española aunque sea arma de guerra, salvo armas de fuego y municiones militares (y los visores y el doble uso de arriba). La munición de artillería está pendiente de confirmar. <b>No hay libre circulación</b>: el país de origen exige su licencia de transferencia y puede pedir un CII o CUD español (paso siguiente)</div>
+<div><em>Resto</em> (material de defensa que no es arma de guerra, antidisturbios, otro doble uso): no necesita licencia de importación</div>
+</div></div>
+<div class="node"><b>¿El país de origen (también de la UE) pide un documento español?</b><div class="br">
+<div><em>CII, material de defensa</em>: <span class="d">CII VI.16</span>, lo emite la DIGEID (antes DGAM)</div>
+<div><em>CII, doble uso</em>: <span class="d">CII VI.17</span>, lo emite la SEC</div>
+<div><em>CUD o certificado de usuario final</em>: <span class="d">CUD VI.18</span> o el modelo del país exportador (VI.19), lo emite la DIGEID</div>
+<div><em>Nada</em>: la licencia española no exige ni CII ni DUD</div>
+</div></div>
+<div class="node"><b>Después de la entrada</b><div class="br"><div>Si el exportador pide prueba de llegada: <span class="d">CVE VI.22</span>, lo emite la AEAT</div><div>Si es temporal: la mercancía vuelve en 12 meses como máximo</div></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="licencias"><div class="wrap">
+<h2>Tipos de licencia: plazos y prórrogas</h2>
+<p class="lede">Todas las prórrogas se piden como rectificación de la licencia, antes de que caduque.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Licencia</th><th>Qué permite</th><th>Validez</th><th>Prórrogas</th><th>Cuándo se usa</th></tr></thead><tbody>
+<tr><td data-l="Licencia"><b>Individual</b> (VI.1)</td><td data-l="Qué permite">Uno o varios envíos hasta una cantidad máxima, a un destinatario y país concretos</td><td data-l="Validez">12 meses</td><td data-l="Prórrogas">2, de 12 meses cada una</td><td data-l="Cuándo">Por defecto; también temporales (vuelta en 12 meses) y armas de fuego civiles</td></tr>
+<tr><td data-l="Licencia"><b>Global</b> (VI.1)</td><td data-l="Qué permite">Envíos ilimitados hasta un valor máximo, a uno o varios destinatarios y países</td><td data-l="Validez">3 años</td><td data-l="Prórrogas">2</td><td data-l="Cuándo">Solo matriz-filial, fabricante-distribuidor exclusivo o relación comercial regular con el usuario final. Valor desglosado por país y material</td></tr>
+<tr><td data-l="Licencia"><b>Global de proyecto</b> (VI.6)</td><td data-l="Qué permite">Envíos ilimitados hasta un valor máximo, a varios destinatarios y países</td><td data-l="Validez">3 años</td><td data-l="Prórrogas">2</td><td data-l="Cuándo">Programas cooperativos de armamento, primera fase de cooperación industrial, devoluciones, reparaciones, pruebas y homologaciones. Valor desglosado por empresa y país</td></tr>
+<tr><td data-l="Licencia"><b>General intracomunitaria</b> (LG1 a LG6)</td><td data-l="Qué permite">Envíos dentro del EEE del material del anexo IV, sin pedir licencia caso a caso</td><td data-l="Validez">Sin plazo</td><td data-l="Prórrogas">No aplica</td><td data-l="Cuándo">LG1 fuerzas armadas, LG2 empresas certificadas, LG3 demostración y evaluación, LG4 mantenimiento y reparación, LG5 OTAN, LG6 Fondo Europeo de Defensa. Requiere REOCE y avisar 30 días antes</td></tr>
+<tr><td data-l="Licencia"><b>Global de componentes</b></td><td data-l="Qué permite">Componentes de material de defensa a los destinos de su lista</td><td data-l="Validez">—</td><td data-l="Prórrogas">—</td><td data-l="Cuándo">Componentes que se integran en equipos de defensa</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="clasificador"><div class="wrap">
+<h2>Clasificador: qué es cada material y qué lleva</h2>
+<p class="lede">Las piezas y componentes especialmente diseñados para un arma de guerra siguen la misma regla que el arma (aplica a repuestos). Las que no lo están se clasifican por sí mismas.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Material</th><th>Qué incluye</th><th>No incluye</th><th>Exportar</th><th>Importar desde fuera de la UE</th><th>Introducir desde la UE</th></tr></thead><tbody id="cls"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="anexos"><div class="wrap">
+<h2>Países del anexo V.2</h2>
+<p class="lede">Arma de guerra o material antidisturbios a estos países: CII. A cualquier otro: CUD. Los marcados en amarillo están en la lista pero no emiten CII, así que se presenta DUD.</p>
+<h3>Unión Europea (26)</h3><div class="chips" id="ue"></div>
+<h3>Otros países (8)</h3><div class="chips" id="otros"></div>
+</div></section>
+
+<section class="band" id="reglas"><div class="wrap">
+<h2>Quién emite cada documento y a quién se presenta</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Documento</th><th>Lo emite</th><th>Se presenta ante</th><th>Cuándo</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="grid3">
+<div><h3>DIGEID (CII y CUD españoles)</h3><p>digeid_gind_ciex@mde.es<br>912 132 840<br>Presencial: OAMR, P.º Castellana 109, 28071 Madrid</p></div>
+<div><h3>SEC (licencias)</h3><p>Plataforma: comercio.serviciosmin.gob.es/defensa_formulario (se marca «defensa»)<br>Originales: SGCOMSDUD, P.º Castellana 162, pl. 7, 28046 Madrid, sin nombres de personas en el sobre<br>Requerimientos: 10 días. Originales: 3 meses, o se archiva</p></div>
+<div><h3>JIMDDU</h3><p>JIMDDU@economia.gob.es<br>Su informe es vinculante. La resolución tarda hasta 6 meses y, si no contestan, se entiende denegada.</p></div>
+</div>
+<p class="src">Contenido extraído del RD 679/2014 (texto consolidado), el Manual del operador de la SEC (ed. 02, marzo 2026) y el RD 896/2024.</p>
+</div></section>
+
+<script>
+{
+const UE=["Alemania","Austria","Bélgica","Bulgaria","Chipre","Croacia","Dinamarca","Eslovaquia","Eslovenia","Estonia","Finlandia","Francia","Grecia","Países Bajos","Hungría","Irlanda","Italia","Letonia","Lituania","Luxemburgo","Malta","Polonia","Portugal","República Checa","Rumanía","Suecia"];
+const OT=["Australia","Canadá","Estados Unidos","Japón","Noruega","Nueva Zelanda","Reino Unido","Suiza"];
+const NOCII=["Alemania","Francia","Portugal","Eslovenia"];
+const G={guerra:"Arma de guerra",otro:"Material policial y antidisturbios",civil:"Arma de fuego civil",def:"Material de defensa, no arma de guerra",du:"Doble uso"};
+// imp: 'si' licencia, 'armas' Reglamento de Armas, 'no' sin licencia
+const IT=[
+["g1","guerra","Armas de calibre igual o inferior a 12,7 mm","Ametralladoras, fusiles, subfusiles y carabinas de 12,7 mm con cartucho de ranura; armas en 5,45x39,5, 5,56x45 (.223), 7,62x39 y 7,62x51 OTAN; cualquier arma automática; armas de ánima lisa diseñadas para uso militar","Rifles de repetición para caza mayor en .308 Winchester o 7,62x39 con bala expansiva","si",1],
+["g2","guerra","Armas de más de 12,7 mm, lanzadores y sus sistemas de entrenamiento","Artillería, cañones, obuses, morteros, armas contracarro, cañones sin retroceso, lanzadores de proyectiles, granadas, cohetes y misiles, lanzallamas, equipos militares para lanzar humo o gas","Armas de entre 12,7 y 20 mm que no usan munición de ranura","si",0],
+["g3","guerra","Municiones y cargas","Munición y cargas para las armas de los dos puntos anteriores y sus componentes especialmente diseñados","","si",1],
+["g4","guerra","Bombas, torpedos, granadas, cohetes, minas y misiles","También cargas de profundidad y de demolición, diseñadas o modificadas para uso militar, y sus componentes especialmente diseñados","","si",0],
+["g5","guerra","Vigilancia, puntería, guiado y dirección de tiro","Visores y miras, ordenadores de bombardeo, radares, equipos de control remoto, prismáticos (también nocturnos), cámaras infrarrojas o térmicas, telémetros, equipos de puntería y sistemas de control de armas; y sus componentes (tubos intensificadores salvo 1.ª generación, placas de microcanales, sistemas de refrigeración, fotocátodos…)","Visores, prismáticos, cámaras, telémetros y equipos de puntería que no sean militares o no se acoplen a un arma de guerra o plataforma de la lista (pasan a «Imagen y contramedidas»). Visión nocturna de 1.ª generación","si",0],
+["g6","guerra","Carros de combate y vehículos terrestres militares","Diseñados o modificados para uso militar, y sus componentes especialmente diseñados","","si",0],
+["g7","guerra","Agentes químicos, biológicos y radiactivos de guerra","Agentes adaptados para la guerra: neurotóxicos (sarín, somán, tabún, VX), vesicantes (mostazas, lewisitas), incapacitantes (BZ), defoliantes (agente naranja); precursores binarios y clave (DF, QL, clorosarín, clorosomán)","","si",0],
+["g8","guerra","Buques de guerra y equipo naval especializado","Y sus componentes modificados o especialmente diseñados","","si",0],
+["g9","guerra","Aeronaves militares, incluidos drones (UAV)","Y sus equipos y componentes modificados o especialmente diseñados","","si",0],
+["g10","guerra","Armas de energía dirigida","Sistemas láser, de haces de partículas o de radiofrecuencia de alta potencia capaces de destruir un objetivo o abortar su misión, y sus componentes","","si",0],
+["g11","guerra","Satélites militares","Y sus componentes especialmente diseñados","","si",0],
+["g12","guerra","Guerra electrónica","Equipos y sistemas de guerra electrónica, incluido el cifrado, y bengalas, con sus componentes especialmente diseñados","","si",0],
+["o1","otro","Dispensadores de humo, gases o agentes antidisturbios","Artificios que generan, proyectan, emiten o dispensan humos, gases, agentes antidisturbios o sustancias incapacitantes","Cartuchos para pistolas de señales","no",0],
+["o2","otro","Lanzadores antidisturbios","Lanzadores de lo anterior, incluidos los que se acoplan a un arma para proyectiles antidisturbios, fumígenos o lacrimógenos","Pistolas de señales","no",0],
+["o3","otro","Equipos de luz y sonido aturdidores","Para control de disturbios","","no",0],
+["o4","otro","Vehículos antidisturbios","Con descargas eléctricas, dispensadores de sustancias incapacitantes o de agentes antidisturbios, o cañones de agua","","no",0],
+["o5","otro","Esposas normales","De 150 a 280 mm cerradas y no modificadas para causar dolor","","no",0],
+["c1","civil","Armas de fuego civiles, piezas esenciales y munición","Según la definición de armas de fuego del Reglamento (UE) 258/2012","Piezas no esenciales, armas de avancarga réplica de antiguas y armas de aire comprimido no se controlan en importación","armas",0],
+["c2","civil","Visores nocturnos, de imagen o térmicos para armas civiles","Visores de intensificación de luz o imagen, o de imagen infrarroja o térmica, para armas que no son militares; también tubos intensificadores y sensores infrarrojos","Tubos de 1.ª generación y miras telescópicas ópticas","si",0],
+["d8","def","Materiales energéticos (ML8)","Explosivos, propulsantes y pirotecnia militar como sustancias","Las cargas para armas de guerra van como «Municiones y cargas»","no",0],
+["d12","def","Armas de energía cinética (ML12)","Sistemas de armas de energía cinética de alta velocidad e instalaciones de ensayo","","no",0],
+["d13","def","Blindajes y protección (ML13)","Placas de blindaje, estructuras balísticas, cascos militares, chalecos antibala","","no",0],
+["d14","def","Entrenamiento y simulación (ML14)","Equipos de entrenamiento y simulación militar, incluidos simuladores de tiro","Los sistemas de entrenamiento de armas de más de 12,7 mm son arma de guerra","no",0],
+["d15","def","Imagen y contramedidas (ML15)","Equipos militares de imagen infrarroja, intensificación o radar de imagen y sus contramedidas","Si se acoplan a un arma de guerra o plataforma, son «Vigilancia, puntería y dirección de tiro»","no",0],
+["d16","def","Forjados, fundidos y semiacabados (ML16)","Piezas forjadas, fundidas o semiacabadas diseñadas para material de la lista","","no",0],
+["d17","def","Material diverso (ML17)","Equipos de buceo, ingeniería y construcción militar, robots, materiales de reducción de firma, talleres móviles","","no",0],
+["d18","def","Equipos de producción y ensayo (ML18)","Para fabricar o ensayar material de la lista","","no",0],
+["d20","def","Criogénicos y superconductores (ML20)","Para vehículos militares","","no",0],
+["d21","def","Software militar (ML21)","Para equipos militares, simulación y mando, control e inteligencia","","no",0],
+["d22","def","Tecnología (ML22)","Necesaria para desarrollar, producir, usar o mantener material de la lista","","no",0],
+["u1","du","Doble uso de las listas de importación","Uranio natural y materiales fisibles especiales; químicos de las Listas 1, 2 y 3 de la Convención de Armas Químicas (ricina, saxitoxina, fosgeno, cloruro de cianógeno, cianuro de hidrógeno, cloropicrina y precursores); agentes biológicos; vehículos y disruptores contra artefactos explosivos (1A006); inhibidores de radiofrecuencia contra artefactos (5A001.h); nitrato amónico de grado explosivo (1C901); sistemas para tomar el control o inhibir drones (5A901)","Exención de 4 g de material nuclear en elementos sensores de instrumentos","si",0],
+["u2","du","Otro doble uso","Productos y tecnologías de doble uso que no están en la lista anterior","","no",0]
+];
+const byId=Object.fromEntries(IT.map(i=>[i[0],i]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip=a=>a.map(c=>`<span class="${NOCII.includes(c)?'f':''}">${c}</span>`).join('');
+document.getElementById('ue').innerHTML=chip(UE);
+document.getElementById('otros').innerHTML=chip(OT);
+const isel=document.getElementById('item');
+isel.innerHTML=Object.keys(G).map(g=>`<optgroup label="${G[g]}">${IT.filter(i=>i[1]===g).map(i=>`<option value="${i[0]}">${esc(i[2])}</option>`).join('')}</optgroup>`).join('');
+const sel=document.getElementById('pais');
+sel.innerHTML=`<optgroup label="Anexo V.2: Unión Europea">${UE.map(c=>`<option>${c}</option>`).join('')}</optgroup><optgroup label="Anexo V.2: otros países">${OT.map(c=>`<option>${c}</option>`).join('')}</optgroup><optgroup label="Fuera del anexo V.2"><option value="__ucr">Ucrania</option><option value="__fuera">Otro país (no está en V.2)</option></optgroup>`;
+const expDoc=i=>({guerra:'CII si el destino está en V.2 (DUD si es DE, FR, PT o SI); CUD si no',otro:'CII si el destino está en V.2 (DUD si es DE, FR, PT o SI); CUD si no',civil:'DUD VI.21',def:'DUD VI.21',du:'DUD VI.20'}[i[1]]);
+const UEL={c2:'Necesita licencia española también desde la UE: los visores, tubos intensificadores y sensores infrarrojos están expresamente incluidos en las introducciones sujetas a autorización',u1:'Desde la UE necesitan licencia española los químicos de las listas de la Convención de Armas Químicas y el material contra artefactos explosivos. El material nuclear solo la necesita desde fuera de la UE'};
+const ueTxt=i=>i[5]==='armas'?'Reglamento de Armas (Guardia Civil)':UEL[i[0]]?'Licencia española':i[0]==='g3'?'Licencia española (munición de armas ≤ 12,7 mm). Artillería: pendiente de confirmar':i[6]?'Licencia española':i[0]==='g2'?'Sin licencia española; si es arma de fuego, pendiente de confirmar':'Sin licencia española (solo la del país de origen)';
+const impTxt={si:'Licencia de importación',armas:'Reglamento de Armas (Guardia Civil)',no:'Sin licencia de importación'};
+document.getElementById('cls').innerHTML=IT.map(i=>`<tr><td data-l="Material"><b>${esc(i[2])}</b><br><small>${G[i[1]]}</small></td><td data-l="Incluye">${esc(i[3])}</td><td data-l="No incluye">${esc(i[4]||'—')}</td><td data-l="Exportar">${esc(expDoc(i))}</td><td data-l="Importar">${impTxt[i[5]]}</td><td data-l="Desde la UE">${esc(ueTxt(i))}</td></tr>`).join('');
+const TB=[["CII (exportación)","Autoridades del país importador","SEC, con la solicitud de licencia","Arma de guerra o antidisturbios a país del V.2"],["CUD (exportación)","Autoridad competente del país de destino, legalizado o apostillado","SEC, con la solicitud de licencia","Arma de guerra o antidisturbios a país fuera del V.2"],["DUD VI.21","Destinatario final","SEC, con la solicitud de licencia","Material de defensa no arma de guerra, armas civiles, y DE/FR/PT/SI"],["DUD VI.20","Destinatario final","SEC, con la solicitud de licencia","Doble uso"],["CII VI.16 / CUD VI.18 o VI.19","DIGEID","Autoridad del país exportador","Importación, si el exportador lo pide"],["CII VI.17","SEC (formulario en sede y correo a la JIMDDU con el justificante)","Autoridad del país exportador","Importación de doble uso, si el exportador lo pide"],["Licencia individual o global","SEC, con informe vinculante de la JIMDDU","Aduana, en el despacho","Siempre, salvo misión FAS/FCSE"],["CVE VI.22","AEAT","Autoridad del país exportador","Si el exportador pide prueba de llegada"]];
+document.getElementById('tb').innerHTML=TB.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Documento','Lo emite','Se presenta ante','Cuándo'][i]}">${esc(c)}</td>`).join('')}</tr>`).join('');
+
+let st={op:'exp',caso:'venta',item:'g1',pais:'Italia',orig:'ext',pide:'cii',exe:false};
+try{const s=JSON.parse(localStorage.getItem('docctl2')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+if(!byId[st.item])st.item='g1';
+const segs=['op','orig','pide'];
+segs.forEach(id=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[id]=b.dataset.v;render()}));
+isel.addEventListener('change',()=>{st.item=isel.value;render()});
+sel.addEventListener('change',()=>{st.pais=sel.value;render()});
+['exe'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{st[id]=e.target.checked;render()}));
+
+
+const IND='Licencia individual (anexo VI.1): uno o varios envíos hasta una cantidad máxima, a un destinatario y país concretos. Vale 12 meses y admite 2 prórrogas de 12 meses cada una, pedidas como rectificación';
+const GLO='Licencia global: envíos ilimitados hasta un valor máximo, a uno o varios destinatarios y países. Vale 3 años y admite 2 prórrogas, pedidas como rectificación. Solo para matriz-filial, fabricante-distribuidor exclusivo o relación comercial regular con el usuario final';
+const CASOS=[
+{id:'venta',ops:'both',label:'Compra o venta ordinaria',desc:'Operación definitiva con contraprestación.',lic:IND+'. Si hay relación comercial regular con el usuario final, cabe '+GLO.charAt(0).toLowerCase()+GLO.slice(1),mod:'Definitiva',docs:[]},
+{id:'donacion',ops:'exp',label:'Donación o cesión gratuita (p. ej. a Ucrania)',desc:'Entrega sin precio del Ministerio de Defensa o de un Ejército a otro Estado.',lic:IND,mod:'Definitiva',docs:['Acuerdo o resolución de donación que identifique el material, el Estado receptor y el usuario final','Valor del material en la solicitud, aunque no haya precio','Si el material ya está fuera de España con una misión y se dona allí, también necesita licencia; la entrega puede hacerse donde esté'],warn:'No hay un procedimiento específico publicado para donaciones: se tramitan como exportación definitiva. Si la entrega se hace en un centro logístico de otro país (por ejemplo, Polonia) con destino final Ucrania, confirma con la JIMDDU qué país se declara como destino.'},
+{id:'mision',ops:'both',label:'Material que acompaña a las FAS o FCSE en misión',desc:'Material que acompaña o van a usar las Fuerzas Armadas o las Fuerzas y Cuerpos de Seguridad en misiones en el extranjero: ayuda humanitaria, mantenimiento de la paz u otros compromisos internacionales.',exento:'No necesita licencia. Si después se decide vender o donar el material fuera de España, entonces sí hace falta licencia'},
+{id:'maniobras',ops:'imp',label:'Ejércitos extranjeros en maniobras conjuntas en España',desc:'Material de ejércitos extranjeros en maniobras conjuntas en territorio español, incluida la cesión temporal dentro de la maniobra y el material fungible.',exento:'No necesita licencia. Una venta o donación posterior sí la necesita'},
+{id:'temporal',ops:'both',label:'Envío temporal: reparación, pruebas, homologación, ferias',desc:'Sale o entra y vuelve sin cambiar su naturaleza.',lic:IND+'. Temporal: la mercancía vuelve en 12 meses como máximo; si al final se queda, se pide la definitiva',mod:'Temporal',exe:'La JIMDDU puede eximir del informe previo y del documento de control. Pídelo expresamente en la solicitud',docs:['Indicar la finalidad (reparación, prueba, homologación, feria o exhibición sin venta)','Solo es temporal si vuelve sin cambiar su naturaleza; si se transforma, es definitiva']},
+{id:'mant',ops:'both',label:'Mantenimiento o reparación para las FAS',desc:'Trabajos de mantenimiento o reparación de material de las Fuerzas Armadas.',lic:IND,mod:'Temporal si vuelve sin cambiar su naturaleza; si no, definitiva',exe:'La JIMDDU puede eximir del informe previo y del documento de control si hay informe favorable de la DGAM (hoy DIGEID)',docs:['Contrato o encargo de mantenimiento','Informe favorable de la DIGEID para pedir la exención']},
+{id:'devol',ops:'both',label:'Devolución a origen o reposición sin cargo de material defectuoso',desc:'Se devuelve material al país de donde vino, o se repone sin cobrar una pieza defectuosa.',lic:IND,mod:'Según el caso: devolución definitiva o envío temporal',exe:'La JIMDDU puede eximir del informe previo y del documento de control. Pídelo en la solicitud',docs:['Declaración jurada de que es el mismo material','DUA de la importación original']},
+{id:'rep',ops:'both',label:'Repuestos, componentes o subsistemas',desc:'Piezas sueltas para integrar en un equipo o sustituir otras.',lic:IND+'. Para componentes que se integran en equipos de defensa existe también la licencia global de componentes',mod:'Definitiva, o temporal si vuelven',exe:'Las expediciones a la UE de componentes, subsistemas y recambios bajo licencia global o general intracomunitaria pueden quedar exentas de informe y documento de control',docs:['Memoria técnica del componente y del equipo al que va destinado','Si la pieza está especialmente diseñada para un arma de guerra, lleva el documento del arma']},
+{id:'coop',ops:'both',label:'Programa de cooperación en defensa',desc:'Programas cooperativos de armamento entre Estados o con empresas transnacionales de defensa establecidas en España.',lic:'Licencia global de proyecto (anexo VI.6): envíos ilimitados hasta un valor máximo, a varios destinatarios y países. Vale 3 años y admite 2 prórrogas. El valor se desglosa por empresa y país',mod:'Definitiva o temporal',exe:'La JIMDDU puede eximir del informe previo y del documento de control',docs:['Para reexportar desde España este material hace falta la aprobación de los Estados del programa']},
+{id:'perf',ops:'both',label:'Perfeccionamiento activo o pasivo',desc:'La mercancía se transforma, repara o incorpora a otro producto y luego vuelve o se reexporta.',lic:IND+'. En la solicitud se marca que está vinculada a perfeccionamiento',mod:'Temporal solo si vuelve sin cambiar su naturaleza; si se transforma, definitiva',docs:['Justificación específica de la operación de perfeccionamiento','En doble uso: si el producto está controlado al exportar, la importación temporal o el perfeccionamiento activo exigen antes la autorización de exportación']},
+{id:'reexp',ops:'exp',label:'Reexportación o cambio de destino',desc:'Material importado temporalmente que sale a otro país o con otro destino del declarado, o material comprado con certificado de no reexportación.',lic:IND+'. Se pide como solicitud de reexportación en la plataforma de la SEC',mod:'Definitiva',docs:['Si el material se compró con un CII o CUD español, hace falta además la autorización por escrito del país exportador original']},
+{id:'lg1',ops:'exp',label:'Envío a las Fuerzas Armadas de otro país de la UE o del EEE',desc:'Expedición a las Fuerzas Armadas de un Estado del Espacio Económico Europeo.',lic:'Licencia general intracomunitaria LG1 (fuerzas armadas): sin plazo, para el material del anexo IV. Hay que estar inscrito en el REOCE y notificar su uso 30 días antes del primer envío. Si no se usa, licencia individual',mod:'Definitiva o temporal',docs:['Llevar registro de los envíos e informar al destinatario de las condiciones de la licencia']}
+];
+const csel=document.getElementById('caso');
+csel.addEventListener('change',()=>{st.caso=csel.value;render()});
+const COMP='Debe recoger, como mínimo, el compromiso de importar el material en el país de destino, no reexportarlo sin autorización previa por escrito de España y destinarlo al uso final declarado';
+const PRES='Original. Se sube copia a la sede de la SEC con la solicitud y el original en papel va a SGCOMSDUD (P.º Castellana 162, pl. 7). Vale 6 meses y no se puede ceder';
+const LIC=['Solicitud en la plataforma de la SEC marcando «defensa»','Indicar países de tránsito y medio de transporte','La JIMDDU emite informe vinculante; resolución en 6 meses, el silencio es denegación','Los organismos de Defensa no necesitan REOCE, pero sí la licencia'];
+
+function calcBase(){
+ const it=byId[st.item],m=it[1];
+ const r={tag:'',doc:'',rows:[],extra:[],no:[],warn:'',ex:false};
+ if(st.op==='exp'){
+  r.tag='Exportación · '+G[m];
+  if(st.exe)return Object.assign(r,{doc:'Licencia sin documento de control',ex:true,rows:[['Por qué','La JIMDDU puede eximir del documento en casos concretos'],['Qué guardar','La comunicación de la JIMDDU con la exención, para adjuntarla']],extra:LIC,no:['CII','CUD','DUD']});
+  const inV2=!st.pais.startsWith('__'),pn=inV2?st.pais:(st.pais==='__ucr'?'Ucrania':'el país de destino');
+  if(m==='guerra'||m==='otro'){
+   if(inV2&&NOCII.includes(st.pais)){Object.assign(r,{doc:'DUD VI.21',rows:[['Lo emite','El destinatario final en '+pn+', firmado'],['Por qué',pn+' está en el anexo V.2, pero no emite CII; la SEC acepta en su lugar la DUD'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});if(m==='otro')r.warn='Para material antidisturbios a '+pn+' no hay criterio publicado: confírmalo con la JIMDDU.'}
+   else if(inV2)Object.assign(r,{doc:'CII',rows:[['Lo emite','Las autoridades de '+pn+' (el Gobierno, no la empresa)'],['Qué es','Certificado Internacional de Importación, o documento equivalente'],['Por qué',pn+' está en la lista de países del anexo V.2'],['Contenido',COMP],['Presentación',PRES]],no:['CUD','DUD']});
+   else Object.assign(r,{doc:'CUD',rows:[['Lo emite','La autoridad competente '+(pn==='el país de destino'?'del país de destino':'de '+pn)],['Qué es','Certificado de Último Destino'],['Formalidad','Legalizado por vía diplomática o con Apostilla de La Haya'],['Por qué','El destino no está en el anexo V.2'],['Contenido',COMP],['Presentación',PRES]],no:['CII','DUD']});
+  }else if(m==='du')Object.assign(r,{doc:'DUD VI.20',rows:[['Lo emite','El destinatario final, firmado'],['Modelo','Anexo VI.20 (disponible en la sede de la SEC) o documento equivalente'],['Visado','Solo si son químicos de la Lista 3 a un Estado no parte de la Convención de Armas Químicas, o si lo pide la JIMDDU'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});
+  else Object.assign(r,{doc:'DUD VI.21',rows:[['Lo emite','El destinatario final, firmado'],['Modelo','Anexo VI.21 (disponible en la sede de la SEC) o documento equivalente'],['Visado','Solo si la JIMDDU pide que lo vise el Estado de destino'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});
+  r.extra=LIC.slice();if(m==='civil')r.extra.unshift('Licencia específica de arma de fuego civil');
+  return r;
+ }
+ r.tag='Importación · '+G[m]+' · '+(st.orig==='ue'?'desde la UE':'desde fuera de la UE');
+ let lic;
+ if(it[5]==='armas')lic='Se tramita por el Reglamento de Armas (Guardia Civil)';
+ else if(st.orig==='ue'&&UEL[st.item])lic=UEL[st.item];
+ else if(st.orig==='ue')lic=it[6]?'Necesita licencia española: las armas de fuego y municiones militares son la excepción a la libre introducción desde la UE':'Sin licencia de importación española, pero no es libre: el país de origen exige su licencia de transferencia y puede pedir un CII o CUD español';
+ else lic=it[5]==='si'?'Necesita licencia de importación española':'No necesita licencia de importación española';
+ if(st.orig==='ue'&&st.item==='g2')r.warn='Si el sistema es un arma de fuego, sí necesitaría licencia española. Está pendiente de confirmar con la JIMDDU si las armas de más de 12,7 mm cuentan como armas de fuego.';
+ if(st.orig==='ue'&&st.item==='g3')r.warn='La munición de armas de 12,7 mm o menos necesita licencia. Para munición de artillería (20 mm o más) está pendiente de confirmar con la JIMDDU.';
+ if(st.pide==='no')Object.assign(r,{doc:'Ningún documento de control español',ex:true,rows:[['Por qué','Los certificados españoles solo se emiten cuando el país exportador los exige para dar su licencia']],no:['CII','CUD','DUD']});
+ else if(m==='du'){Object.assign(r,{doc:'CII VI.17',rows:[['Lo emite','La SEC'],['Cómo','Formulario propio en la sede de la SEC; después, correo a JIMDDU@economia.gob.es con el justificante de registro'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['DUD (no se usa en importación)']});if(st.pide==='cud')r.warn='Para doble uso solo existe el CII VI.17. Si el exportador pide otro certificado, consúltalo con la SEC.'}
+ else if(st.pide==='cii')Object.assign(r,{doc:'CII VI.16',rows:[['Lo emite','La DIGEID (antes DGAM)'],['Cómo','Formulario en defensa.gob.es; entrega en la OAMR (P.º Castellana 109) o por registro'],['Consultas','digeid_gind_ciex@mde.es · 912 132 840'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['CUD','DUD']});
+ else Object.assign(r,{doc:'CUD VI.18 o VI.19',rows:[['Lo emite','La DIGEID (antes DGAM)'],['Modelo','VI.18 (español) o el certificado de usuario final del país exportador (VI.19)'],['Consultas','digeid_gind_ciex@mde.es · 912 132 840'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['CII','DUD']});
+ r.extra=[lic,'Si el exportador pide prueba de llegada: Certificado de Verificación de Entrada (CVE VI.22), lo emite la AEAT','Si es temporal: la mercancía vuelve en 12 meses como máximo'];
+ return r;
+}
+function curCaso(){let c=CASOS.find(x=>x.id===st.caso);if(!c||(c.ops!=='both'&&c.ops!==st.op)){c=CASOS[0];st.caso='venta'}return c}
+function calc(){
+ const C=curCaso();
+ if(C.exento)return {tag:C.label,doc:'Sin licencia ni documento de control',rows:[['Por qué',C.exento]],extra:[],no:['Licencia','CII','CUD','DUD'],warn:'',ex:true};
+ const r=calcBase();
+ r.tag=C.label+' · '+r.tag;
+ const add=[['Licencia',C.lic],['Modalidad',C.mod]];
+ if(C.exe)add.push(['Exención posible',C.exe]);
+ if(!(st.op==='exp'&&st.exe))r.rows=add.concat(r.rows);else r.rows=[['Licencia',C.lic]].concat(r.rows);
+ r.extra=(C.docs||[]).concat(r.extra);
+ if(C.warn)r.warn=r.warn?r.warn+' '+C.warn:C.warn;
+ return r;
+}
+function render(){
+ segs.forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[id])));
+ const C0=curCaso();csel.innerHTML=CASOS.filter(c=>c.ops==='both'||c.ops===st.op).map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');csel.value=st.caso;document.getElementById('whyCaso').textContent=C0.desc;isel.value=st.item;sel.value=st.pais;document.getElementById('exe').checked=st.exe;
+ const exp=st.op==='exp';
+ document.getElementById('fPais').hidden=!exp;document.getElementById('lExe').hidden=!exp;
+ document.getElementById('fOrig').hidden=exp;document.getElementById('fPide').hidden=exp;
+ const it=byId[st.item];
+ document.getElementById('why').innerHTML=`<b>${G[it[1]]}.</b> ${esc(it[3])}${it[4]?`<br><span class="no">No incluye: ${esc(it[4])}</span>`:''}`;
+ const r=calc(),el=document.getElementById('res');el.className='res'+(r.ex?' ex':'');
+ el.innerHTML=`<span class="tag">${esc(r.tag)}</span><div class="doc">${esc(r.doc)}</div>
+ <dl class="kv">${r.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ ${r.warn?`<div class="warn">${esc(r.warn)}</div>`:''}
+ ${r.no.length?`<h3>No se presenta</h3><ul class="no">${r.no.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${r.extra.length?`<h3>Además</h3><ul>${r.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <button type="button" class="copy" id="cp">Copiar resumen</button>`;
+ document.getElementById('cp').addEventListener('click',e=>{const t=`${r.tag}\n${it[2]}\nDocumento: ${r.doc}\n${r.rows.map(([k,v])=>k+': '+v).join('\n')}${r.warn?'\nAviso: '+r.warn:''}${r.extra.length?'\nAdemás:\n- '+r.extra.join('\n- '):''}`;navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copiado'}).catch(()=>{e.target.textContent='No se pudo copiar'})});
+ try{localStorage.setItem('docctl2',JSON.stringify(st))}catch(e){}
+}
+render();
+}
+</script>
+</body>
+</html>
