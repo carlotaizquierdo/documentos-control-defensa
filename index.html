@@ -266,54 +266,85 @@ const CASOS=[
 ];
 const csel=document.getElementById('caso');
 csel.addEventListener('change',()=>{st.caso=csel.value;render()});
-const COMP='Debe recoger, como mínimo, el compromiso de importar el material en el país de destino, no reexportarlo sin autorización previa por escrito de España y destinarlo al uso final declarado';
-const PRES='Original. Se sube copia a la sede de la SEC con la solicitud y el original en papel va a SGCOMSDUD (P.º Castellana 162, pl. 7). Vale 6 meses y no se puede ceder';
-const LIC=['Solicitud en la plataforma de la SEC marcando «defensa»','Indicar países de tránsito y medio de transporte','La JIMDDU emite informe vinculante; resolución en 6 meses, el silencio es denegación','Los organismos de Defensa no necesitan REOCE, pero sí la licencia'];
-
-function calcBase(){
- const it=byId[st.item],m=it[1];
- const r={tag:'',doc:'',rows:[],extra:[],no:[],warn:'',ex:false};
+const COMP='Importar el material en el país de destino, no reexportarlo sin autorización previa por escrito de España y destinarlo al uso final declarado';
+const PRES='Original. Copia en la sede de la SEC con la solicitud y original en papel a SGCOMSDUD (P.º Castellana 162, pl. 7, 28046 Madrid). Vale 6 meses y no se puede ceder';
+const TIPOS='Individual: 12 meses + 2 prórrogas (art. 22). Global: 3 años + 2 prórrogas, solo con relación comercial regular (art. 23). Global de proyecto: programas cooperativos (art. 24). General intracomunitaria LG: envíos en el EEE (art. 28)';
+const EXEB={temporal:'Art. 18.6.c RD 679/2014',mant:'Art. 18.6.b RD 679/2014',devol:'Art. 18.6.c RD 679/2014',rep:'Art. 18.6.i RD 679/2014',coop:'Art. 18.6.a RD 679/2014'};
+const MAN={rep:'Manual del operador SEC (memoria técnica, p. 32)',devol:'Manual del operador SEC (devoluciones, p. 33)',perf:'Manual del operador SEC (perfeccionamiento, p. 48)',reexp:'Manual del operador SEC (reexportación, pp. 69-70)'};
+const isUE=p=>UE.includes(p);
+function curCaso(){let c=CASOS.find(x=>x.id===st.caso);if(!c||(c.ops!=='both'&&c.ops!==st.op)){c=CASOS[0];st.caso='venta'}return c}
+function licencia(C,it){
+ const m=it[1],id=it[0];
+ if(C.exento)return {need:'exenta',txt:C.exento,base:'Art. 3 RD 679/2014'};
  if(st.op==='exp'){
-  r.tag='Exportación · '+G[m];
-  if(st.exe)return Object.assign(r,{doc:'Licencia sin documento de control',ex:true,rows:[['Por qué','La JIMDDU puede eximir del documento en casos concretos'],['Qué guardar','La comunicación de la JIMDDU con la exención, para adjuntarla']],extra:LIC,no:['CII','CUD','DUD']});
+  const ue=isUE(st.pais);
+  if(m==='civil'&&id==='c1'&&ue)return {need:'otra',txt:'No por este reglamento: la expedición de armas de fuego civiles a la UE va por el Reglamento de Armas (autorización de transferencia de la Guardia Civil)',base:'Art. 2.2.b RD 679/2014; arts. 72-73 Reglamento de Armas (RD 137/1993)'};
+  if(m==='du'&&ue)return {need:'depende',txt:'Solo necesitan licencia para expedirse a la UE los productos del anexo IV del Reglamento (UE) 2021/821; el resto circula sin licencia',base:'Art. 2.3.a RD 679/2014; Reglamento (UE) 2021/821'};
+  const base=m==='du'?'Art. 2.3.a RD 679/2014; Reglamento (UE) 2021/821':(m==='otro'||m==='civil')?(ue?'Art. 2.2.a.2.º RD 679/2014':'Art. 2.2.a.1.º RD 679/2014'):'Art. 2.1.a.1.º RD 679/2014';
+  let tipo=C.lic||'';
+  if(ue&&C.id!=='lg1'&&m!=='du')tipo+='. Como va a la UE, valora si encaja una licencia general intracomunitaria (LG1 si el destinatario son fuerzas armadas)';
+  return {need:'si',txt:(ue?'España controla la salida, también hacia la UE. ':'')+tipo,base:base+'. Tipos de licencia: arts. 22-24 y 28'};
+ }
+ const ue=st.orig==='ue';
+ if(id==='c1')return {need:'otra',txt:ue?'No por este reglamento: hace falta permiso previo de la Dirección General de la Guardia Civil':'Autorización de importación de Comercio (SEC) para armas de categorías 1 a 3 y componentes esenciales',base:ue?'Art. 2.2.b RD 679/2014; art. 76 Reglamento de Armas':'Art. 2.2.a.3.º RD 679/2014; art. 65 Reglamento de Armas'};
+ if(ue){
+  if(id==='c2')return {need:'si',txt:'Los visores nocturnos, térmicos o de intensificación de imagen necesitan licencia también desde la UE',base:'Art. 2.2.a.4.º RD 679/2014'};
+  if(id==='u1')return {need:'si',txt:'Necesitan licencia los químicos de las listas de la Convención de Armas Químicas y el material contra artefactos explosivos. El material nuclear, solo desde fuera de la UE',base:'Art. 2.3.a RD 679/2014'};
+  if(it[6])return {need:'si',txt:'Las armas de fuego y su munición son la excepción: sí necesitan licencia española de introducción',base:'Art. 2.1.b RD 679/2014'};
+  if(m==='guerra'||m==='def')return {need:'no',txt:'Las introducciones de material de defensa desde la UE no necesitan licencia española, aunque sea arma de guerra. El proveedor necesita la licencia de su país',base:'Art. 2.1.b RD 679/2014; Directiva 2009/43/CE'};
+  return {need:'no',txt:'No figura entre las introducciones sujetas a autorización',base:'Art. 2 RD 679/2014'};
+ }
+ if(m==='guerra')return {need:'si',txt:'Las importaciones de armas de guerra necesitan licencia',base:'Art. 2.1.a.3.º RD 679/2014'};
+ if(id==='c2')return {need:'si',txt:'Material del anexo III.2',base:'Art. 2.2.a.3.º RD 679/2014'};
+ if(id==='u1')return {need:'si',txt:'Doble uso de las listas de importación (anexo III.3)',base:'Art. 2.3.a RD 679/2014'};
+ return {need:'no',txt:'No figura en las listas de importación (anexos III.1 a III.3)',base:'Art. 2 RD 679/2014'};
+}
+function documento(C,it,L){
+ const m=it[1];
+ if(L.need==='exenta')return {name:'Ninguno',txt:'Operación exenta',base:'Art. 3 RD 679/2014'};
+ if(st.op==='exp'){
+  if(L.need==='otra'||(L.need==='depende'))return m==='du'?{name:'DUD VI.20, si el producto necesita licencia',who:'El destinatario final',ask:'Pídesela al destinatario; el modelo está en la sede de la SEC',base:'Art. 31.1.c RD 679/2014'}:{name:'El que exija la Guardia Civil',txt:'Fuera de este reglamento',base:'Reglamento de Armas'};
+  if(st.exe)return {name:'Ninguno (eximido por la JIMDDU)',txt:'Guarda la comunicación de la exención para adjuntarla',base:'Art. 18.6 RD 679/2014'};
   const inV2=!st.pais.startsWith('__'),pn=inV2?st.pais:(st.pais==='__ucr'?'Ucrania':'el país de destino');
   if(m==='guerra'||m==='otro'){
-   if(inV2&&NOCII.includes(st.pais)){Object.assign(r,{doc:'DUD VI.21',rows:[['Lo emite','El destinatario final en '+pn+', firmado'],['Por qué',pn+' está en el anexo V.2, pero no emite CII; la SEC acepta en su lugar la DUD'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});if(m==='otro')r.warn='Para material antidisturbios a '+pn+' no hay criterio publicado: confírmalo con la JIMDDU.'}
-   else if(inV2)Object.assign(r,{doc:'CII',rows:[['Lo emite','Las autoridades de '+pn+' (el Gobierno, no la empresa)'],['Qué es','Certificado Internacional de Importación, o documento equivalente'],['Por qué',pn+' está en la lista de países del anexo V.2'],['Contenido',COMP],['Presentación',PRES]],no:['CUD','DUD']});
-   else Object.assign(r,{doc:'CUD',rows:[['Lo emite','La autoridad competente '+(pn==='el país de destino'?'del país de destino':'de '+pn)],['Qué es','Certificado de Último Destino'],['Formalidad','Legalizado por vía diplomática o con Apostilla de La Haya'],['Por qué','El destino no está en el anexo V.2'],['Contenido',COMP],['Presentación',PRES]],no:['CII','DUD']});
-  }else if(m==='du')Object.assign(r,{doc:'DUD VI.20',rows:[['Lo emite','El destinatario final, firmado'],['Modelo','Anexo VI.20 (disponible en la sede de la SEC) o documento equivalente'],['Visado','Solo si son químicos de la Lista 3 a un Estado no parte de la Convención de Armas Químicas, o si lo pide la JIMDDU'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});
-  else Object.assign(r,{doc:'DUD VI.21',rows:[['Lo emite','El destinatario final, firmado'],['Modelo','Anexo VI.21 (disponible en la sede de la SEC) o documento equivalente'],['Visado','Solo si la JIMDDU pide que lo vise el Estado de destino'],['Contenido',COMP],['Presentación',PRES]],no:['CII','CUD']});
-  r.extra=LIC.slice();if(m==='civil')r.extra.unshift('Licencia específica de arma de fuego civil');
-  return r;
+   if(inV2&&NOCII.includes(st.pais))return {name:'DUD VI.21',who:'El destinatario final en '+pn,ask:'Pídesela al destinatario; el modelo está en la sede de la SEC',why:pn+' está en el anexo V.2 pero no emite CII: se presenta DUD como documento equivalente',content:COMP,pres:PRES,base:'Art. 31.1.a RD 679/2014 ("o documento equivalente"); Manual del operador SEC',warn:m==='otro'?'Para antidisturbios a '+pn+' está pendiente de confirmar con la JIMDDU.':''};
+   if(inV2)return {name:'CII',who:'Las autoridades de '+pn+' (su Gobierno)',ask:'Pídeselo al cliente: él lo solicita a sus autoridades y te lo envía',why:pn+' está en el anexo V.2',content:COMP,pres:PRES,base:'Art. 31.1.a RD 679/2014'};
+   return {name:'CUD',who:'La autoridad competente '+(pn==='el país de destino'?'del país de destino':'de '+pn),ask:'Pídeselo al cliente: él lo solicita a sus autoridades. Debe venir legalizado por vía diplomática o con Apostilla',why:'El destino no está en el anexo V.2',content:COMP,pres:PRES,base:'Art. 31.1.b RD 679/2014'};
+  }
+  if(m==='du')return {name:'DUD VI.20',who:'El destinatario final',ask:'Pídesela al destinatario; el modelo está en la sede de la SEC',why:'Visado del Estado de destino si son químicos de la Lista 3 a un Estado no parte de la CAQ, o si lo pide la JIMDDU',content:COMP,pres:PRES,base:'Art. 31.1.c RD 679/2014'};
+  return {name:'DUD VI.21',who:'El destinatario final',ask:'Pídesela al destinatario; el modelo está en la sede de la SEC',why:'Visado del Estado de destino solo si lo pide la JIMDDU',content:COMP,pres:PRES,base:'Art. 31.1.d RD 679/2014'};
  }
- r.tag='Importación · '+G[m]+' · '+(st.orig==='ue'?'desde la UE':'desde fuera de la UE');
- let lic;
- if(it[5]==='armas')lic='Se tramita por el Reglamento de Armas (Guardia Civil)';
- else if(st.orig==='ue'&&UEL[st.item])lic=UEL[st.item];
- else if(st.orig==='ue')lic=it[6]?'Necesita licencia española: las armas de fuego y municiones militares son la excepción a la libre introducción desde la UE':'Sin licencia de importación española, pero no es libre: el país de origen exige su licencia de transferencia y puede pedir un CII o CUD español';
- else lic=it[5]==='si'?'Necesita licencia de importación española':'No necesita licencia de importación española';
- if(st.orig==='ue'&&st.item==='g2')r.warn='Si el sistema es un arma de fuego, sí necesitaría licencia española. Está pendiente de confirmar con la JIMDDU si las armas de más de 12,7 mm cuentan como armas de fuego.';
- if(st.orig==='ue'&&st.item==='g3')r.warn='La munición de armas de 12,7 mm o menos necesita licencia. Para munición de artillería (20 mm o más) está pendiente de confirmar con la JIMDDU.';
- if(st.pide==='no')Object.assign(r,{doc:'Ningún documento de control español',ex:true,rows:[['Por qué','Los certificados españoles solo se emiten cuando el país exportador los exige para dar su licencia']],no:['CII','CUD','DUD']});
- else if(m==='du'){Object.assign(r,{doc:'CII VI.17',rows:[['Lo emite','La SEC'],['Cómo','Formulario propio en la sede de la SEC; después, correo a JIMDDU@economia.gob.es con el justificante de registro'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['DUD (no se usa en importación)']});if(st.pide==='cud')r.warn='Para doble uso solo existe el CII VI.17. Si el exportador pide otro certificado, consúltalo con la SEC.'}
- else if(st.pide==='cii')Object.assign(r,{doc:'CII VI.16',rows:[['Lo emite','La DIGEID (antes DGAM)'],['Cómo','Formulario en defensa.gob.es; entrega en la OAMR (P.º Castellana 109) o por registro'],['Consultas','digeid_gind_ciex@mde.es · 912 132 840'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['CUD','DUD']});
- else Object.assign(r,{doc:'CUD VI.18 o VI.19',rows:[['Lo emite','La DIGEID (antes DGAM)'],['Modelo','VI.18 (español) o el certificado de usuario final del país exportador (VI.19)'],['Consultas','digeid_gind_ciex@mde.es · 912 132 840'],['Para qué','Lo presenta el exportador extranjero ante sus autoridades']],no:['CII','DUD']});
- r.extra=[lic,'Si el exportador pide prueba de llegada: Certificado de Verificación de Entrada (CVE VI.22), lo emite la AEAT','Si es temporal: la mercancía vuelve en 12 meses como máximo'];
- return r;
+ if(st.pide==='no')return {name:'Ninguno',txt:'La licencia de importación española no lleva documento de control. España solo emite certificados si el país de origen los pide para dar su licencia',base:'Art. 31.2 RD 679/2014'};
+ if(m==='du')return {name:'CII VI.17',who:'La SEC',ask:'Lo solicitas tú: formulario propio en la sede de la SEC y después correo a JIMDDU@economia.gob.es con el justificante. Luego se lo envías al proveedor',base:'Art. 31.2.b RD 679/2014',warn:st.pide==='cud'?'Para doble uso solo existe el CII VI.17. Si el proveedor pide otro certificado, consúltalo con la SEC.':''};
+ if(st.pide==='cii')return {name:'CII VI.16',who:'La DIGEID (antes DGAM)',ask:'Lo solicitas tú a la DIGEID (digeid_gind_ciex@mde.es · 912 132 840) y se lo envías al proveedor',base:'Art. 31.2.a RD 679/2014; RD 896/2024'};
+ return {name:'CUD VI.18 o VI.19',who:'La DIGEID (antes DGAM)',ask:'Lo solicitas tú a la DIGEID: VI.18 es el modelo español; VI.19, el del país del proveedor. Luego se lo envías al proveedor',base:'Art. 31.2.c RD 679/2014; RD 896/2024'};
 }
-function curCaso(){let c=CASOS.find(x=>x.id===st.caso);if(!c||(c.ops!=='both'&&c.ops!==st.op)){c=CASOS[0];st.caso='venta'}return c}
 function calc(){
- const C=curCaso();
- if(C.exento)return {tag:C.label,doc:'Sin licencia ni documento de control',rows:[['Por qué',C.exento]],extra:[],no:['Licencia','CII','CUD','DUD'],warn:'',ex:true};
- const r=calcBase();
- r.tag=C.label+' · '+r.tag;
- const add=[['Licencia',C.lic],['Modalidad',C.mod]];
- if(C.exe)add.push(['Exención posible',C.exe]);
- if(!(st.op==='exp'&&st.exe))r.rows=add.concat(r.rows);else r.rows=[['Licencia',C.lic]].concat(r.rows);
- r.extra=(C.docs||[]).concat(r.extra);
- if(C.warn)r.warn=r.warn?r.warn+' '+C.warn:C.warn;
+ const C=curCaso(),it=byId[st.item];
+ const L=licencia(C,it),D=documento(C,it,L);
+ const r={tag:C.label+' · '+(st.op==='exp'?'Exportación / expedición':'Importación / introducción')+' · '+G[it[1]]+(st.op==='imp'?(st.orig==='ue'?' · desde la UE':' · desde fuera de la UE'):''),L,D,exe:null,docs:[],warn:[]};
+ const lab={si:'Necesita licencia española',no:'Sin licencia española',exenta:'Exenta de licencia',otra:'Otra autorización',depende:'Depende del producto'};
+ r.head=lab[L.need]+' · '+(D.name==='Ninguno'?'Sin documento de control':D.name+(st.op==='imp'?' (lo pide el proveedor)':''));
+ if(L.need==='si'){
+  let showExe=!!C.exe;
+  if(C.id==='rep')showExe=st.op==='exp'&&isUE(st.pais);
+  if(showExe)r.exe={txt:C.exe,base:EXEB[C.id]};
+  if(C.mod)r.mod=C.mod;
+  r.docs=(C.docs||[]).slice();
+  if(MAN[C.id])r.man=MAN[C.id];
+  r.docs.push('Solicitud en la plataforma de la SEC marcando «defensa»; indicar países de tránsito y transporte','La JIMDDU emite informe vinculante; resolución en 6 meses (el silencio es denegación)');
+ }else if(L.need==='no'&&st.op==='imp'&&st.orig==='ue'){
+  r.docs.push('Pide al proveedor la licencia de su país y guarda copia; la mercancía debe viajar con ella','Si llega con una licencia general del país de origen, informa a la SEC (Manual del operador SEC; pendiente de confirmar)');
+ }
+ if(st.op==='imp'&&L.need!=='exenta')r.docs.push('Si el proveedor pide prueba de llegada: CVE VI.22, lo emite la AEAT (art. 31.3)');
+ if(C.warn)r.warn.push(C.warn);
+ if(D.warn)r.warn.push(D.warn);
+ if(st.op==='imp'&&st.orig==='ue'&&it[0]==='g2')r.warn.push('Si el sistema es un arma de fuego, sí necesitaría licencia. Pendiente de confirmar con la JIMDDU si las armas de más de 12,7 mm cuentan como armas de fuego.');
+ if(st.op==='imp'&&st.orig==='ue'&&it[0]==='g3')r.warn.push('Munición de armas de 12,7 mm o menos: licencia. Munición de artillería (20 mm o más): pendiente de confirmar con la JIMDDU.');
+ r.ex=L.need!=='si'&&D.name==='Ninguno';
  return r;
 }
+function block(t,rows){rows=rows.filter(x=>x[1]);return rows.length?`<h3>${t}</h3><dl class="kv">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
 function render(){
  segs.forEach(id=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[id])));
  const C0=curCaso();csel.innerHTML=CASOS.filter(c=>c.ops==='both'||c.ops===st.op).map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');csel.value=st.caso;document.getElementById('whyCaso').textContent=C0.desc;isel.value=st.item;sel.value=st.pais;document.getElementById('exe').checked=st.exe;
@@ -323,13 +354,15 @@ function render(){
  const it=byId[st.item];
  document.getElementById('why').innerHTML=`<b>${G[it[1]]}.</b> ${esc(it[3])}${it[4]?`<br><span class="no">No incluye: ${esc(it[4])}</span>`:''}`;
  const r=calc(),el=document.getElementById('res');el.className='res'+(r.ex?' ex':'');
- el.innerHTML=`<span class="tag">${esc(r.tag)}</span><div class="doc">${esc(r.doc)}</div>
- <dl class="kv">${r.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
- ${r.warn?`<div class="warn">${esc(r.warn)}</div>`:''}
- ${r.no.length?`<h3>No se presenta</h3><ul class="no">${r.no.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
- ${r.extra.length?`<h3>Además</h3><ul>${r.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ const L=r.L,D=r.D;
+ el.innerHTML=`<span class="tag">${esc(r.tag)}</span><div class="doc">${esc(r.head)}</div>
+ ${block('1. Licencia',[['Resultado',{si:'Sí',no:'No',exenta:'Exenta',otra:'Otra autorización',depende:'Depende'}[L.need]],['Detalle',L.txt],['Modalidad',r.mod],['Base legal',L.base]])}
+ ${block('2. Documento de control',[['Documento',D.name],['Lo emite',D.who],['A quién pedirlo',D.ask],['Por qué',D.why||D.txt],['Debe recoger',D.content],['Presentación',D.pres],['Base legal',D.base]])}
+ ${r.exe?block('3. Exención posible',[['Qué',r.exe.txt],['Base legal',r.exe.base]]):''}
+ ${r.docs.length?`<h3>${r.exe?'4':'3'}. Qué preparar</h3><ul>${r.docs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.man?`<p class="hint">Referencia: ${esc(r.man)}</p>`:''}`:''}
+ ${r.warn.map(w=>`<div class="warn">${esc(w)}</div>`).join('')}
  <button type="button" class="copy" id="cp">Copiar resumen</button>`;
- document.getElementById('cp').addEventListener('click',e=>{const t=`${r.tag}\n${it[2]}\nDocumento: ${r.doc}\n${r.rows.map(([k,v])=>k+': '+v).join('\n')}${r.warn?'\nAviso: '+r.warn:''}${r.extra.length?'\nAdemás:\n- '+r.extra.join('\n- '):''}`;navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copiado'}).catch(()=>{e.target.textContent='No se pudo copiar'})});
+ document.getElementById('cp').addEventListener('click',e=>{const t=`${r.tag}\n${it[2]}\n${r.head}\n\nLICENCIA: ${L.txt} (${L.base})\nDOCUMENTO: ${D.name}${D.who?' · emite: '+D.who:''}${D.ask?' · '+D.ask:''} (${D.base})${r.exe?'\nEXENCIÓN POSIBLE: '+r.exe.txt+' ('+r.exe.base+')':''}${r.docs.length?'\nPREPARAR:\n- '+r.docs.join('\n- '):''}${r.warn.length?'\nAVISOS:\n- '+r.warn.join('\n- '):''}`;navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copiado'}).catch(()=>{e.target.textContent='No se pudo copiar'})});
  try{localStorage.setItem('docctl2',JSON.stringify(st))}catch(e){}
 }
 render();
