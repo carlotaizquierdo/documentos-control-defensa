@@ -397,8 +397,7 @@ dug:{q:'¿Qué tipo de producto?',o:[
  {l:'E · Tecnología',dg:'E'}]},
 
 imp:{q:'¿Qué vas a importar o introducir?',o:[
- {l:'Arma, munición, vehículo, aeronave, buque u otro equipo militar',g:'iii1'},
- {l:'Arma de fuego civil, piezas o munición',r:R('III.2','Punto 1','Armas de fuego de uso civil (importación)',['Reg. (UE) 258/2012, Anexo I.'])},
+ {l:'Arma, munición, vehículo, aeronave, buque, repuesto u otro equipo',d:'Se clasifica como en la exportación (artículo ML) y se indica si la importación necesita licencia',g:'reg',set:{imp:1}},
  {l:'Tubo intensificador de imagen o sensor infrarrojo',r:R('III.2','Punto 2','Tubos intensificadores y sensores IR (importación)')},
  {l:'Material nuclear',r:R('III.3','Nuclear','Uranio natural y materiales fisionables especiales')},
  {l:'Químico de las listas 1–3 de la CAQ',r:R('III.3','Químicos CAQ','Productos químicos de la Convención de Armas Químicas')},
@@ -409,9 +408,6 @@ imp:{q:'¿Qué vas a importar o introducir?',o:[
  {l:'Sistema RF anti-UAV',r:R('III.3','5A901','Sistemas de control o perturbación de UAV')},
  {l:'Nada de lo anterior',r:R('—','Sin control de importación','No figura en el Anexo III',['Revisa otras normas (Reglamento de Armas, explosivos, sanciones).'])}]},
 
-iii1:{q:'¿Qué arma de guerra o material?',o:[
- ['Armas de fuego hasta 12,7 mm','1'],['Armas de mayor calibre, artillería, lanzadores','2'],['Municiones y componentes','3'],['Bombas, torpedos, granadas, cohetes, minas, misiles','4'],['Vigilancia, puntería, guiado y dirección de tiro','5'],['Carros de combate y vehículos militares','6'],['Agentes toxicológicos y precursores','7'],['Buques de guerra y equipo naval','8'],['Aeronaves militares','9'],['Armas de energía dirigida','10'],['Satélites militares','11'],['Guerra electrónica, cifrado y bengalas','12']
- ].map(([l,c])=>({l,r:R('III.1','Punto '+c,'Lista de armas de guerra: '+l.toLowerCase(),['Control de importación o introducción.'])}))}
 };
 
 const DUN=['Nuclear','Materiales especiales','Tratamiento de materiales','Electrónica','Ordenadores','Telecomunicaciones y seguridad de la información','Sensores y láseres','Navegación y aviónica','Marina','Aeroespacial y propulsión'];
@@ -424,7 +420,7 @@ const stage=$('stage');
 
 function render(){
   const n=N[st.node];
-  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
+  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.imp?'<span class="tag">Importación</span>':''}${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
   <h2>${esc(n.q)}</h2>${n.h?`<p class="help">${esc(n.h)}</p>`:''}
   <div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.l)}${o.d?`<span>${esc(o.d)}</span>`:''}</button>`).join('')}</div>
   <div class="nav">${st.hist.length?'<button class="btn" id="back">← Atrás</button><button class="btn" id="reset">Empezar de nuevo</button>':''}</div>`;
@@ -476,6 +472,18 @@ function agOf(r){
   for(const [re,v,p] of M)if(re.test(r.c))return [v,p];
   return ['no'];
 }
+function impTxt(r,g){
+  if(!st.flags.imp)return '';
+  if(r.a==='I.1'){
+    if(g&&g[0]==='si')return 'Importación: necesita licencia — Anexo III.1, artículo '+g[1];
+    if(g&&g[0]==='rev')return 'Importación: necesita licencia si está en el Anexo III.1, artículo '+g[1]+' (confírmalo)';
+    return 'Importación: no figura en el Anexo III.1; el RD 679/2014 no exige licencia de importación';
+  }
+  if(r.a==='II.1')return 'Importación: Anexo III.2, artículo '+(r.c.includes('2')?'2':'1');
+  if(r.a==='Doble uso')return 'Importación: solo necesita licencia si está en el Anexo III.3 (nuclear, químicos CAQ, biológicos, 1A006, 5A001.h, 1C901, 5A901)';
+  if(r.a==='I.2'||r.a==='II.2')return 'Importación: no figura en el Anexo III';
+  return '';
+}
 function agTxt(g){
   if(!g)return '';
   if(g[0]==='si')return 'Arma de guerra: sí — Anexo III.1, artículo '+g[1];
@@ -489,16 +497,16 @@ function showResult(r,key){
   if(st.flags.comp&&r.a==='I.1')notes.unshift('Si la pieza tiene una función propia (radio, cámara térmica, placa de blindaje, mira), comprueba también su categoría específica (ML5, ML11, ML13, ML15) y aplica la más específica.');
   const nac=k==='DU'?(NAC[st.flags.du]||[]):[];
   const label=r.a==='—'?'Resultado':(r.a==='Doble uso'?'Reg. (UE) 2021/821 · Anexo I':'RD 679/2014 · Anexo '+r.a);
-  const lg=legal(r),ag=agOf(r),agt=agTxt(ag);
+  const lg=legal(r),ag=agOf(r),agt=agTxt(ag),imt=impTxt(r,ag);
   const rep=st.flags.comp&&r.a==='I.1'?[
     'Va en el mismo artículo y apartado que el sistema al que se destina: '+lg+'.',
     'Necesita licencia igual que el sistema completo: ser una pieza, o tener poco valor, no cambia la categoría.',
     ag&&ag[0]!=='no'?'Para el documento de control sigue la misma regla que el sistema: si el sistema es arma de guerra, la pieza también lleva CII o CUD.':'Para el documento de control sigue la misma regla que el sistema.',
     'Envíos a otro Estado miembro: comprueba si puedes usar la Licencia Global de Transferencia de Componentes (Anexo V).'
   ].concat(ag&&ag[0]==='si'&&/^[12](\.|$)/.test(ag[1])?['La lista de armas de guerra no menciona expresamente las piezas de los artículos 1 y 2: confírmalo con la SEC si es dudoso.']:[]):[];
-  st.last={...r,label,notes,nac,lg,agt,rep};
+  st.last={...r,label,notes,nac,lg,agt,rep,imt};
   stage.innerHTML=`<div class="crumb"><span class="tag">Clasificación</span></div>
-  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(r.t)}</p>${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}${agt?`<p class="lg">${esc(agt)}</p>`:''}</div>
+  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(r.t)}</p>${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}${agt?`<p class="lg">${esc(agt)}</p>`:''}${imt?`<p class="lg">${esc(imt)}</p>`:''}</div>
   ${rep.length?`<h3>Qué pasa al ser un repuesto</h3><ul class="notes">${rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${notes.length?`<h3>Comprueba antes de cerrar</h3><ul class="notes">${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${nac.length?`<h3>Controles nacionales en esta categoría</h3><ul class="notes">${nac.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -509,7 +517,7 @@ function showResult(r,key){
 
 function copyText(){
   const r=st.last;if(!r)return;
-  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.lg?['Pertenece al '+r.lg]:[]),...(r.agt?[r.agt]:[]),...(r.rep.length?['','Repuesto:',...r.rep.map(x=>'- '+x)]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
+  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.lg?['Pertenece al '+r.lg]:[]),...(r.agt?[r.agt]:[]),...(r.imt?[r.imt]:[]),...(r.rep.length?['','Repuesto:',...r.rep.map(x=>'- '+x)]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
   const b=$('copy');
   navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar ficha',1500)}).catch(()=>{b.textContent='No se pudo copiar'});
 }
