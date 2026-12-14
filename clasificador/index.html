@@ -93,6 +93,7 @@ aside h3:first-child{margin-top:0}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=(a,c,t,n=[])=>({a,c,t,n});
+const RA=(a,c,t,n,ag)=>({...R(a,c,t,n),ag});
 
 // Notas por categoría (se añaden automáticamente)
 const CAT={
@@ -124,61 +125,62 @@ start:{q:'¿Qué operación vas a realizar?',h:'Los anexos I y II controlan la s
  {l:'Exportación o expedición',d:'Salida a terceros países o a otro Estado miembro',g:'reg'},
  {l:'Importación o introducción',d:'Entrada en España',g:'imp'}]},
 
-reg:{q:'¿Qué describe mejor el producto?',o:[
- {l:'Diseñado o modificado especialmente para uso militar',d:'Anexo I.1 — Material de defensa',g:'i1'},
- {l:'Tecnología de misiles, cohetes o UAV de largo alcance',d:'Anexo I.2 — Régimen RCTM/MTCR',g:'i2'},
- {l:'Arma de fuego, munición o visor de uso civil',d:'Anexo II.1 — Caza, tiro deportivo',g:'ii1'},
- {l:'Material policial o antidisturbios',d:'Anexo II.2',g:'ii2'},
- {l:'Producto civil con posible uso militar',d:'Doble uso — Reg. (UE) 2021/821 y anexos III.4 / III.5',g:'du'},
- {l:'No lo tengo claro',d:'Criterio de "especialmente diseñado"',g:'ayuda'}]},
-
-ayuda:{q:'¿Es "especialmente diseñado" para uso militar?',h:'Orientativo: lo es si, como resultado de su desarrollo, tiene propiedades que lo distinguen para un fin militar. No suele serlo si tiene la misma función y prestaciones que un producto civil, o si es de uso general (tornillería, juntas, muelles, cableado estándar).',o:[
- {l:'Sí, solo tiene sentido en un sistema militar',g:'i1'},
- {l:'No, es civil pero de alta tecnología',g:'du'},
- {l:'Es civil y de uso general',r:R('—','No controlado (probable)','Fuera de los anexos del RD 679/2014',['Revisa igualmente la cláusula catch-all del Reg. (UE) 2021/821 si el destinatario o el uso final es militar.','Comprueba sanciones o embargos del país de destino.'])}]},
-
-i1:{q:'¿Qué es exactamente?',o:[
- {l:'Equipo o sistema completo',g:'fam'},
- {l:'Componente, pieza o repuesto',g:'comp',set:{comp:1}},
- {l:'Accesorio',d:'Cargadores, miras, montajes, supresores…',g:'fam'},
- {l:'Munición, explosivo, bomba o misil',g:'mun'},
- {l:'Sustancia o material',d:'Químico, biológico, energético, radiactivo',g:'sus'},
+reg:{q:'¿Qué tienes?',h:'No hace falta saber si es militar: lo deducimos con las siguientes preguntas.',o:[
+ {l:'Un equipo, vehículo, arma o sistema completo',g:'fam'},
+ {l:'Un repuesto, pieza o componente',d:'Para un vehículo, aeronave, buque, arma, equipo…',g:'fam',set:{comp:1}},
+ {l:'Un accesorio',d:'Miras, cargadores, soportes, supresores…',g:'fam'},
+ {l:'Munición, explosivo, cohete, misil, mina o granada',g:'mun'},
+ {l:'Un producto químico, biológico o un material',g:'sus'},
+ {l:'Software',g:'sw'},
+ {l:'Planos, manuales, know-how o asistencia técnica',g:'tec'},
+ {l:'Maquinaria o equipo para fabricar o probar',g:'ml18'},
  {l:'Pieza en bruto',d:'Forja, fundición o semiacabado',r:R('I.1','ML16','Forjas, fundiciones y productos semiacabados',['Solo si están especialmente diseñados para productos de ML1, ML2, ML3, ML4, ML6, ML9, ML10, ML12 o ML19.','Deben ser identificables por composición, geometría o función.'])},
- {l:'Equipo de producción o de ensayo',g:'ml18'},
- {l:'Software',g:'ml21'},
- {l:'Tecnología',d:'Planos, manuales, know-how, asistencia técnica',g:'ml22'}]},
+ {l:'Material policial o antidisturbios',d:'Lanzadores de gas, vehículos antidisturbios, esposas…',g:'ii2'},
+ {l:'Arma, munición o visor de caza o tiro deportivo',g:'ii1'},
+ {l:'Tecnología de cohetes o misiles de largo alcance',d:'Motores, guiado, estructuras… (régimen RCTM)',g:'i2'}]},
 
-comp:{q:'¿Cómo es la pieza?',h:'Un componente especialmente diseñado sigue la categoría del sistema al que va destinado.',o:[
- {l:'Específica de un sistema militar',d:'Diseñada o modificada para él',g:'fam'},
- {l:'Tiene una función propia',d:'Radio, cámara térmica, placa de blindaje, mira, sonar…',g:'fam',set:{own:1}},
- {l:'Pieza de uso general sin modificar',d:'Tornillería, juntas, rodamientos estándar, filtros comerciales',r:R('—','No "especialmente diseñado" (probable)','Fuera del Anexo I.1',['Comprueba si figura en el doble uso.','Si es idéntica a la de la versión civil del vehículo o equipo, guarda la ficha del fabricante como prueba.'])}]},
+pieza:{q:'¿La pieza es específica de la versión militar?',h:'Un repuesto solo es material de defensa si está diseñado o modificado para el sistema militar.',o:[
+ {l:'Sí: solo existe para la versión militar o se ha modificado para ella',pend:1},
+ {l:'No: es la misma pieza que en el modelo civil',d:'Misma referencia del fabricante',r:R('—','No es material de defensa','Repuesto común con el modelo civil',['No está "especialmente diseñado": no entra en el Anexo I.1.','Guarda la ficha o el catálogo del fabricante que muestre la misma referencia en el modelo civil.','Revisa si figura en el doble uso y la cláusula catch-all si el destinatario es militar.'])},
+ {l:'Es una pieza de uso general',d:'Tornillería, juntas, rodamientos, filtros o cableado estándar',r:R('—','No es material de defensa','Pieza de uso general',['Las piezas de uso general sin modificar no son "especialmente diseñadas".','Revisa igualmente la cláusula catch-all si el destinatario es militar.'])}]},
 
-fam:{q:'¿A qué plataforma o familia pertenece?',o:[
- {l:'Arma ligera (calibre ≤ 12,7 mm)',g:'ml1'},
- {l:'Arma de calibre > 12,7 mm, artillería o lanzador',g:'ml2'},
+sw:{q:'¿Para qué es el software?',o:[
+ {l:'Para un equipo, arma o sistema militar',g:'ml21'},
+ {l:'Para un producto civil',g:'du'}]},
+
+tec:{q:'¿Sobre qué es la información?',o:[
+ {l:'Sobre un equipo, arma o sistema militar',g:'ml22'},
+ {l:'Sobre un producto civil de alta tecnología',g:'du'}]},
+
+fam:{q:'¿Qué es o para qué es?',o:[
+ {l:'Arma de fuego portátil',d:'Pistola, fusil, ametralladora, escopeta…',g:'ml1'},
+ {l:'Arma pesada',d:'Cañón, mortero, obús, lanzacohetes, lanzagranadas',g:'ml2'},
  {l:'Bomba, cohete, misil, mina, torpedo o granada',g:'mun'},
- {l:'Dirección de tiro, vigilancia o alerta',g:'ml5'},
- {l:'Vehículo terrestre',g:'ml6'},
- {l:'Buque o equipo naval',g:'ml9'},
- {l:'Aeronave, UAV, motor aeronáutico o paracaídas',g:'ml10'},
- {l:'Electrónica, comunicaciones, cifrado, navegación o espacio',g:'ml11'},
+ {l:'Miras, radares, telémetros o sistemas de puntería',g:'ml5'},
+ {l:'Vehículo terrestre',d:'Camión, todoterreno, blindado, carro, remolque',g:'ml6'},
+ {l:'Barco o equipo naval',g:'ml9'},
+ {l:'Avión, helicóptero, dron, motor de avión o paracaídas',g:'ml10'},
+ {l:'Radio, comunicaciones, cifrado, GPS o electrónica',g:'ml11'},
  {l:'Blindaje, casco, chaleco o protección',g:'ml13'},
- {l:'Visión nocturna, térmica o cámaras',g:'ml15'},
- {l:'Entrenamiento o simulador',r:R('I.1','ML14','Equipo especializado de entrenamiento militar y simuladores',['Incluye simuladores de vuelo, de radar y de lanzamiento de misiles, de UAV y unidades móviles de entrenamiento.','Excluido: equipo solo para entrenamiento con armas de caza o deportivas.'])},
- {l:'Equipos NBQ',d:'Dispersión, protección, detección, descontaminación',g:'ml7e'},
- {l:'Energía dirigida (láser, RF, partículas)',g:'ml19'},
- {l:'Energía cinética de alta velocidad',g:'ml12'},
- {l:'Criogenia o superconductores',g:'ml20'},
- {l:'Otros',d:'Buceo, ingeniería, contenedores, generadores, robots, talleres, puentes…',g:'ml17'}]},
+ {l:'Visión nocturna, cámara térmica o cámara',g:'ml15'},
+ {l:'Simulador o equipo de entrenamiento',r:R('I.1','ML14','Equipo especializado de entrenamiento militar y simuladores',['Incluye simuladores de vuelo, de radar y de lanzamiento de misiles, de UAV y unidades móviles de entrenamiento.','Excluido: equipo solo para entrenamiento con armas de caza o deportivas.'])},
+ {l:'Protección o detección química, biológica o nuclear',g:'ml7e'},
+ {l:'Láser o arma de microondas',g:'ml19'},
+ {l:'Arma de energía cinética',d:'Cañón electromagnético…',g:'ml12'},
+ {l:'Equipo criogénico o superconductor para vehículos',g:'ml20'},
+ {l:'Otros',d:'Buceo, ingeniería, contenedores, generadores, robots, talleres, puentes…',g:'ml17'},
+ {l:'Nada de esto: es un producto civil',d:'Electrónica, sensores, máquinas, materiales…',g:'du'}]},
 
 ml1:{q:'¿Qué tipo de arma o elemento?',o:[
- {l:'Fusil, carabina, pistola, revólver, ametralladora, subfusil o arma multitubo',r:R('I.1','ML1.a','Armas con calibre ≤ 12,7 mm')},
- {l:'Arma de ánima lisa diseñada para uso militar',r:R('I.1','ML1.b.1','Armas de ánima lisa de uso militar')},
- {l:'Arma de ánima lisa automática, semiautomática o de corredera',r:R('I.1','ML1.b.2','Otras armas de ánima lisa',['Revisa las notas de exclusión: si es de caza o deportiva, va a Anexo II.1.'])},
+ {l:'Fusil, carabina, subfusil o ametralladora automático o de calibre militar',d:'Automática, o calibre 5,56x45, 7,62x51, 7,62x39, 5,45x39 o 12,7',r:RA('I.1','ML1.a','Armas con calibre ≤ 12,7 mm',[],['si','1'])},
+ {l:'Pistola, revólver o fusil no automático',d:'Diseño militar, calibre distinto de los anteriores',r:RA('I.1','ML1.a','Armas con calibre ≤ 12,7 mm',[],['no'])},
+ {l:'Escopeta diseñada para uso militar',r:RA('I.1','ML1.b.1','Armas de ánima lisa de uso militar',[],['si','1.c'])},
+ {l:'Escopeta automática',r:RA('I.1','ML1.b.2','Otras armas de ánima lisa',[],['si','1.b'])},
+ {l:'Escopeta semiautomática o de corredera no militar',r:RA('I.1','ML1.b.2','Otras armas de ánima lisa',['Revisa las notas de exclusión: si es de caza o deportiva, va a Anexo II.1.'],['no'])},
  {l:'Arma que dispara munición sin vaina',r:R('I.1','ML1.c','Armas de munición sin vaina')},
  {l:'Cargador amovible, supresor, montaje especial o apagallamas',r:R('I.1','ML1.d','Accesorios para armas de ML1.a–c')},
- {l:'Mira óptica con procesamiento electrónico o de diseño militar',r:R('I.1','ML1.d','Accesorios: miras ópticas')}]},
-
+ {l:'Mira óptica con procesamiento electrónico o de diseño militar',r:R('I.1','ML1.d','Accesorios: miras ópticas')},
+ {l:'Arma de caza o tiro deportivo',g:'ii1'}]},
 ml2:{q:'¿Qué tipo de arma o elemento?',o:[
  {l:'Cañón, obús, mortero, arma antitanque, lanzaproyectiles o lanzallamas',r:R('I.1','ML2.a','Armas de calibre > 12,7 mm')},
  {l:'Proyector de humo, gas o pirotecnia',r:R('I.1','ML2.b','Proyectores y generadores de humo, gas y pirotecnia')},
@@ -197,7 +199,8 @@ ml5:{q:'¿Qué función tiene?',o:[
  {l:'Miras, calculadores de bombardeo, puntería o control de armas',r:R('I.1','ML5.a','Equipos de dirección de tiro')},
  {l:'Adquisición de objetivos, vigilancia, detección o fusión de datos',r:R('I.1','ML5.b','Sistemas de vigilancia y seguimiento')},
  {l:'Contramedidas contra los anteriores',r:R('I.1','ML5.c','Equipos de contramedida')},
- {l:'Ensayo o alineación de campo',r:R('I.1','ML5.d','Equipos de ensayo y alineación')}]},
+ {l:'Ensayo o alineación de campo',r:R('I.1','ML5.d','Equipos de ensayo y alineación')},
+ {l:'Equipo civil o comercial',d:'Radar marino, telémetro de caza, mira deportiva…',g:'du'}]},
 
 ml6:{q:'¿Qué es?',o:[
  {l:'Vehículo diseñado o modificado para uso militar',d:'Carro, blindado, anfibio, recuperación, transporte de armas o munición, remolque',r:R('I.1','ML6.a','Vehículos terrestres militares')},
@@ -239,7 +242,8 @@ ml9:{q:'¿Qué es?',o:[
  {l:'Red antisubmarina o antitorpedo',r:R('I.1','ML9.d','Redes')},
  {l:'Pasacascos o conector militar',r:R('I.1','ML9.f','Pasacascos y conectores')},
  {l:'Cojinete silencioso',r:R('I.1','ML9.g','Cojinetes silenciosos')},
- {l:'Equipo nuclear de propulsión o energía',r:R('I.1','ML9.h','Equipos nucleares para buques')}]},
+ {l:'Equipo nuclear de propulsión o energía',r:R('I.1','ML9.h','Equipos nucleares para buques')},
+ {l:'Barco civil o equipo de un barco civil',g:'du'}]},
 
 ml10:{q:'¿Qué es?',o:[
  {l:'Aeronave tripulada o más ligera que el aire, o sus componentes',r:R('I.1','ML10.a','Aeronaves militares y componentes')},
@@ -250,17 +254,19 @@ ml10:{q:'¿Qué es?',o:[
  {l:'Supervivencia o evacuación de la tripulación',d:'Asientos eyectables…',r:R('I.1','ML10.g','Equipos de supervivencia de la tripulación',['Excluidos los cascos sin equipos listados acoplados.'])},
  {l:'Paracaídas, parapente o salto a gran altitud',r:R('I.1','ML10.h','Paracaídas y equipos relacionados')},
  {l:'Apertura controlada o piloto automático para cargas lanzadas',r:R('I.1','ML10.i','Equipos para cargas lanzadas en paracaídas')},
- {l:'Vehículo suborbital',r:R('I.1','ML10.j','Vehículos suborbitales')}]},
+ {l:'Vehículo suborbital',r:R('I.1','ML10.j','Vehículos suborbitales')},
+ {l:'Avión, dron o motor civil, o sus piezas',g:'du'}]},
 
 ml11:{q:'¿Qué función tiene?',o:[
- {l:'Contramedidas o anti-perturbación electrónica',r:R('I.1','ML11.a','Equipos electrónicos militares: guerra electrónica')},
+ {l:'Contramedidas o anti-perturbación electrónica',r:RA('I.1','ML11.a','Equipos electrónicos militares: guerra electrónica',[],['si','12'])},
  {l:'Vigilancia electrónica o inteligencia de señales',r:R('I.1','ML11.a','Equipos electrónicos militares: vigilancia')},
- {l:'Cifrado, autenticación o gestión de claves',r:R('I.1','ML11.a','Equipos electrónicos militares: seguridad')},
+ {l:'Cifrado, autenticación o gestión de claves',r:RA('I.1','ML11.a','Equipos electrónicos militares: seguridad',[],['si','12'])},
  {l:'Navegación o guiado',r:R('I.1','ML11.a','Equipos electrónicos militares: navegación')},
  {l:'Mando y control automatizado',r:R('I.1','ML11.a','Equipos electrónicos militares: C2')},
  {l:'Radio táctica u otra electrónica militar',r:R('I.1','ML11.a','Equipos electrónicos especialmente diseñados para uso militar',['Si es una radio comercial sin modificar, revisa la categoría 5 de doble uso.'])},
  {l:'Perturbador de GNSS (GPS, Galileo…)',r:R('I.1','ML11.b','Perturbadores de navegación por satélite')},
- {l:'Vehículo espacial militar o componentes',r:R('I.1','ML11.c','Vehículos espaciales militares')}]},
+ {l:'Vehículo espacial militar o componentes',r:R('I.1','ML11.c','Vehículos espaciales militares')},
+ {l:'Equipo electrónico comercial sin modificar',g:'du'}]},
 
 ml12:{q:'¿Qué es?',o:[
  {l:'Sistema de armas de energía cinética',r:R('I.1','ML12.a','Sistemas de armas de energía cinética')},
@@ -271,7 +277,8 @@ ml13:{q:'¿Qué es?',o:[
  {l:'Estructura o componente balístico para un sistema militar',d:'Incluye blindaje reactivo',r:R('I.1','ML13.b','Estructuras de protección balística')},
  {l:'Casco militar o sus componentes',r:R('I.1','ML13.c','Cascos militares')},
  {l:'Blindaje blando o prenda de protección (norma militar)',r:R('I.1','ML13.d.1','Prendas de protección')},
- {l:'Placa rígida nivel III NIJ 0101.06 o equivalente',r:R('I.1','ML13.d.2','Placas corporales rígidas')}]},
+ {l:'Placa rígida nivel III NIJ 0101.06 o equivalente',r:R('I.1','ML13.d.2','Placas corporales rígidas')},
+ {l:'Equipo de protección civil',d:'EPI, casco de obra, chaleco de seguridad privada',r:R('—','Probablemente fuera de ML13','Equipo de protección no militar',['Un chaleco balístico civil puede entrar en ML13.d si cumple normas militares o el nivel III: revisa la ficha técnica.'])}]},
 
 ml15:{q:'¿Qué es?',o:[
  {l:'Grabador o procesador de imagen',r:R('I.1','ML15.a','Grabadores y procesadores de imagen')},
@@ -279,7 +286,8 @@ ml15:{q:'¿Qué es?',o:[
  {l:'Intensificador de imagen',r:R('I.1','ML15.c','Equipos de intensificación de imagen')},
  {l:'Infrarrojo o térmico',r:R('I.1','ML15.d','Equipos de imagen infrarroja o térmica')},
  {l:'Sensor de imagen radar',r:R('I.1','ML15.e','Sensores de imagen radar')},
- {l:'Contramedida contra los anteriores',r:R('I.1','ML15.f','Contramedidas de imagen')}]},
+ {l:'Contramedida contra los anteriores',r:R('I.1','ML15.f','Contramedidas de imagen')},
+ {l:'Cámara o visor térmico o nocturno comercial',g:'du'}]},
 
 ml17:{q:'¿Qué es?',o:[
  {l:'Buceo o natación subacuática',r:R('I.1','ML17.a','Equipos de buceo militar')},
@@ -379,7 +387,7 @@ dug:{q:'¿Qué tipo de producto?',o:[
  {l:'E · Tecnología',dg:'E'}]},
 
 imp:{q:'¿Qué vas a importar o introducir?',o:[
- {l:'Arma de guerra o material militar',g:'iii1'},
+ {l:'Arma, munición, vehículo, aeronave, buque u otro equipo militar',g:'iii1'},
  {l:'Arma de fuego civil, piezas o munición',r:R('III.2','Punto 1','Armas de fuego de uso civil (importación)',['Reg. (UE) 258/2012, Anexo I.'])},
  {l:'Tubo intensificador de imagen o sensor infrarrojo',r:R('III.2','Punto 2','Tubos intensificadores y sensores IR (importación)')},
  {l:'Material nuclear',r:R('III.3','Nuclear','Uranio natural y materiales fisionables especiales')},
@@ -427,6 +435,8 @@ function pick(i){
     const c=st.flags.du;
     return showResult(R('Doble uso',c+o.dg,`Cat. ${c} ${DUN[+c]} · ${DUG[o.dg]}`,[]),'DU');
   }
+  if(o.pend)return showResult(st.pending);
+  if(o.r&&st.flags.comp&&o.r.a==='I.1'){st.pending=o.r;st.node='pieza';return render()}
   if(o.r)return showResult(o.r);
   st.node=o.g;render();
 }
@@ -448,17 +458,38 @@ function legal(r){
   return '';
 }
 
+function agOf(r){
+  if(r.ag)return r.ag;
+  if(r.a==='III.1')return ['si',r.c.replace('Punto ','')];
+  if(r.a!=='I.1')return null;
+  const M=[[/^ML1\.b\.1/,'si','1.c'],[/^ML1\.c/,'rev','1'],[/^ML2\.[ab]/,'si','2'],[/^ML2\.c/,'rev','5.a'],[/^ML2\.f/,'rev','2'],[/^ML3\.a/,'si','3'],[/^ML4\.a/,'si','4'],[/^ML4\.c/,'rev','12'],[/^ML5\.[ab]/,'si','5'],[/^ML5\.c/,'rev','12'],[/^ML6\.a/,'si','6'],[/^ML7\.[abc]/,'si','7'],[/^ML9/,'si','8'],[/^ML10\.[fhi]/,'rev','9'],[/^ML10/,'si','9'],[/^ML11\.b/,'si','12'],[/^ML11\.c/,'si','11'],[/^ML11\.a/,'rev','12'],[/^ML15\.d/,'si','5.f'],[/^ML15\.[bc]/,'rev','5'],[/^ML19\.[abc]/,'si','10']];
+  for(const [re,v,p] of M)if(re.test(r.c))return [v,p];
+  return ['no'];
+}
+function agTxt(g){
+  if(!g)return '';
+  if(g[0]==='si')return 'Arma de guerra: sí — Anexo III.1, artículo '+g[1];
+  if(g[0]==='rev')return 'Arma de guerra: a confirmar — puede estar en el Anexo III.1, artículo '+g[1];
+  return 'Arma de guerra: no — no figura en el Anexo III.1';
+}
+
 function showResult(r,key){
   const k=key||catKey(r);
   const notes=[...r.n,...(CAT[k]||[])];
-  if(st.flags.comp&&r.a==='I.1')notes.unshift('Componente especialmente diseñado: sigue la categoría del sistema al que va destinado.');
-  if(st.flags.own&&r.a==='I.1')notes.unshift('Si la pieza tiene función propia, comprueba también su categoría específica (ML5, ML11, ML13, ML15) y aplica la más específica.');
+  if(st.flags.comp&&r.a==='I.1')notes.unshift('Si la pieza tiene una función propia (radio, cámara térmica, placa de blindaje, mira), comprueba también su categoría específica (ML5, ML11, ML13, ML15) y aplica la más específica.');
   const nac=k==='DU'?(NAC[st.flags.du]||[]):[];
   const label=r.a==='—'?'Resultado':(r.a==='Doble uso'?'Reg. (UE) 2021/821 · Anexo I':'RD 679/2014 · Anexo '+r.a);
-  const lg=legal(r);
-  st.last={...r,label,notes,nac,lg};
+  const lg=legal(r),ag=agOf(r),agt=agTxt(ag);
+  const rep=st.flags.comp&&r.a==='I.1'?[
+    'Va en el mismo artículo y apartado que el sistema al que se destina: '+lg+'.',
+    'Necesita licencia igual que el sistema completo: ser una pieza, o tener poco valor, no cambia la categoría.',
+    ag&&ag[0]!=='no'?'Para el documento de control sigue la misma regla que el sistema: si el sistema es arma de guerra, la pieza también lleva CII o CUD.':'Para el documento de control sigue la misma regla que el sistema.',
+    'Envíos a otro Estado miembro: comprueba si puedes usar la Licencia Global de Transferencia de Componentes (Anexo V).'
+  ].concat(ag&&ag[0]==='si'&&/^[12](\.|$)/.test(ag[1])?['La lista de armas de guerra no menciona expresamente las piezas de los artículos 1 y 2: confírmalo con la SEC si es dudoso.']:[]):[];
+  st.last={...r,label,notes,nac,lg,agt,rep};
   stage.innerHTML=`<div class="crumb"><span class="tag">Clasificación</span></div>
-  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(r.t)}</p>${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}</div>
+  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(r.t)}</p>${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}${agt?`<p class="lg">${esc(agt)}</p>`:''}</div>
+  ${rep.length?`<h3>Qué pasa al ser un repuesto</h3><ul class="notes">${rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${notes.length?`<h3>Comprueba antes de cerrar</h3><ul class="notes">${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   ${nac.length?`<h3>Controles nacionales en esta categoría</h3><ul class="notes">${nac.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   <div class="nav"><button class="btn pri" id="copy">Copiar ficha</button>${st.hist.length?'<button class="btn" id="back">← Atrás</button>':''}<button class="btn" id="reset">Nueva clasificación</button></div>`;
@@ -468,7 +499,7 @@ function showResult(r,key){
 
 function copyText(){
   const r=st.last;if(!r)return;
-  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.lg?['Pertenece al '+r.lg]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
+  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.lg?['Pertenece al '+r.lg]:[]),...(r.agt?[r.agt]:[]),...(r.rep.length?['','Repuesto:',...r.rep.map(x=>'- '+x)]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
   const b=$('copy');
   navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar ficha',1500)}).catch(()=>{b.textContent='No se pudo copiar'});
 }
