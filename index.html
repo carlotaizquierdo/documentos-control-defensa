@@ -67,9 +67,6 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border
 .br .d{color:var(--teal);font-weight:700}
 .br small{display:block;color:var(--mute);font-size:13px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:18px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.chips span{border:1px solid var(--line);background:var(--card);padding:4px 9px;font-size:14px;white-space:nowrap}
-.chips span.f{border-color:var(--amber);font-weight:700}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -87,7 +84,7 @@ ol.cat{margin:6px 0;padding-left:22px;font-size:15px}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a href="#asistente">Asistente</a><a href="#esquema">Esquema completo</a><a href="#licencias">Licencias</a><a href="#clasificador">Clasificador</a><a href="#anexos">Países V.2</a><a href="#reglas">Quién y dónde</a><a href="clasificador/">Clasificador RD 679 →</a></div></nav>
+<nav><div class="wrap"><a href="#asistente">Asistente</a><a href="#esquema">Esquema completo</a><a href="#licencias">Licencias</a><a href="#clasificador">Clasificador</a><a href="#reglas">Quién y dónde</a><a href="clasificador/">Clasificador RD 679 →</a></div></nav>
 
 <section class="band" id="asistente"><div class="wrap">
 <h1>Qué documento de control lleva cada operación</h1>
@@ -162,13 +159,6 @@ ol.cat{margin:6px 0;padding-left:22px;font-size:15px}
 <div class="scroll"><table class="stack"><thead><tr><th>Material</th><th>Qué incluye</th><th>No incluye</th><th>Exportar</th><th>Importar desde fuera de la UE</th><th>Introducir desde la UE</th></tr></thead><tbody id="cls"></tbody></table></div>
 </div></section>
 
-<section class="band alt" id="anexos"><div class="wrap">
-<h2>Países del anexo V.2</h2>
-<p class="lede">Arma de guerra o material antidisturbios a estos países: CII. A cualquier otro: CUD. Los marcados en amarillo están en la lista pero no emiten CII, así que se presenta DUD.</p>
-<h3>Unión Europea (26)</h3><div class="chips" id="ue"></div>
-<h3>Otros países (8)</h3><div class="chips" id="otros"></div>
-</div></section>
-
 <section class="band" id="reglas"><div class="wrap">
 <h2>Quién emite cada documento y a quién se presenta</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Documento</th><th>Lo emite</th><th>Se presenta ante</th><th>Cuándo</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -224,8 +214,6 @@ const IT=[
 const byId=Object.fromEntries(IT.map(i=>[i[0],i]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chip=a=>a.map(c=>`<span class="${NOCII.includes(c)?'f':''}">${c}</span>`).join('');
-document.getElementById('ue').innerHTML=chip(UE);
-document.getElementById('otros').innerHTML=chip(OT);
 const isel=document.getElementById('item');
 isel.innerHTML=Object.keys(G).map(g=>`<optgroup label="${G[g]}">${IT.filter(i=>i[1]===g).map(i=>`<option value="${i[0]}">${esc(i[2])}</option>`).join('')}</optgroup>`).join('');
 const sel=document.getElementById('pais');
