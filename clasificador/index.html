@@ -87,12 +87,17 @@ aside h3:first-child{margin-top:0}
 .recent{display:grid;gap:6px}
 .recent button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px}
 .fine{color:var(--mut);font-size:13px;margin-top:20px}
+.gl{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.gl summary{cursor:pointer;font-weight:700;min-height:28px}
+.gl ol{margin:8px 0 0;padding-left:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.gl b{display:inline-block;min-width:3.4em}
 </style>
 <main>
   <section id="stage" aria-live="polite"></section>
   <aside>
     <h3>Traza de clasificación</h3>
     <ol class="trace" id="trace"></ol>
+    <details class="gl"><summary>Las 22 categorías del Anexo I.1</summary><ol id="gl"></ol></details>
     <h3>Clasificaciones recientes</h3>
     <div class="recent" id="recent"><span class="fine">Aún no hay ninguna.</span></div>
     <p class="fine">Herramienta orientativa basada en los anexos del RD 679/2014 (texto consolidado) y la Lista Común Militar UE. Contrasta siempre el subapartado con la versión vigente del anexo antes de solicitar la licencia.</p>
@@ -104,6 +109,10 @@ aside h3:first-child{margin-top:0}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=(a,c,t,n=[])=>({a,c,t,n});
 const RA=(a,c,t,n,ag)=>({...R(a,c,t,n),ag});
+const ML={1:'armas de fuego de hasta 12,7 mm: fusiles, pistolas, ametralladoras, subfusiles, escopetas militares',2:'armas de más de 12,7 mm: cañones, obuses, morteros, lanzacohetes, lanzagranadas',3:'municiones',4:'bombas, cohetes, misiles, minas, granadas y torpedos',5:'dirección de tiro, vigilancia y alerta',6:'vehículos terrestres',7:'agentes químicos, biológicos y radiactivos',8:'explosivos y propulsantes',9:'buques y equipo naval',10:'aeronaves, drones y motores',11:'electrónica militar y vehículos espaciales',12:'armas de energía cinética: cañones electromagnéticos y similares que lanzan proyectiles a muy alta velocidad sin explosivo',13:'blindajes y protección',14:'entrenamiento y simuladores',15:'imagen y visión nocturna',16:'forjas y fundiciones',17:'equipos diversos',18:'equipos de producción y ensayo',19:'armas de energía dirigida: láser, microondas',20:'criogenia y superconductores',21:'software',22:'tecnología'};
+const ML_S={1:'armas de fuego ≤ 12,7 mm',2:'armas > 12,7 mm: cañones, morteros…',3:'municiones',4:'bombas, cohetes, misiles',5:'dirección de tiro',6:'vehículos terrestres',7:'agentes NBQ',8:'explosivos y propulsantes',9:'buques',10:'aeronaves y drones',11:'electrónica militar',12:'armas de energía cinética',13:'blindaje y protección',14:'simuladores',15:'visión nocturna e imagen',16:'forjas y fundiciones',17:'equipos diversos',18:'equipos de producción',19:'armas láser y de energía dirigida',20:'criogenia',21:'software',22:'tecnología'};
+// Añade el nombre de la categoría tras cada ML citado en un texto
+const x=t=>{const seen=new Set();return String(t).replace(/\bML(\d{1,2})((?:\.[a-z0-9]+)*(?:[–-][a-z0-9]+)?)/g,(m,n,_,off,str)=>{if(str.startsWith(' (',off+m.length))seen.add(n);if(seen.has(n)||!ML_S[n])return m;seen.add(n);return m+' ('+ML_S[n]+')'})};
 
 // Notas por categoría (se añaden automáticamente)
 const CAT={
@@ -112,11 +121,11 @@ ML2:['Las pistolas de señales no están en ML2.b.','La munición va a ML3; misi
 ML4:['Los desactivadores también pueden estar en 1A006 (doble uso).'],
 ML6:['Excluidos: vehículos civiles de transporte de fondos y ciertos vehículos anteriores a 1946.','Un repuesto idéntico al de la versión civil y sin modificar suele no ser "especialmente diseñado".'],
 ML7:['Excluidos los agentes antidisturbios envasados para autodefensa individual y los usos alimentarios o médicos.','Los dosímetros personales de radiación están excluidos de ML7.g.'],
-ML9:['Los componentes especialmente diseñados para el buque van con el buque (ML9.a).'],
+ML9:['Los componentes especialmente diseñados para el buque van con el buque, en ML9.a.'],
 ML10:['Excepción: aeronaves militares no de combate, con certificado civil y sin modificar; y aeronaves o motores fabricados antes de 1946 (comprobar condiciones).'],
 ML13:['Excluidos: cascos anteriores a 1970 no preparados para accesorios listados, gafas de protección y equipos para protección personal del usuario.'],
 ML15:['Los tubos intensificadores de 1.ª generación y los equipos que los incorporan van a ML1, ML2 o ML5.a.'],
-ML21:['Exención: divulgación de vulnerabilidades y respuesta defensiva a incidentes (ML21.b.5).'],
+ML21:['Exención en ML21.b.5: divulgación de vulnerabilidades y respuesta defensiva a incidentes.'],
 ML22:['Exentas: tecnología mínima de instalación o mantenimiento, de dominio público, investigación científica básica y datos de solicitud de patente.'],
 'I.2':['Dentro de cada artículo: A = equipos, B = producción y ensayo, C = materiales, D = software, E = tecnología.','Comprueba también si el producto está en la Lista Común Militar o en 9A/9B del doble uso.'],
 'DU':['Busca la entrada exacta (p. ej. 7A003) en el Anexo I del Reg. (UE) 2021/821, en vigor según el Reg. Delegado (UE) 2025/2003.','Si va a otro Estado miembro y la entrada figura en el Anexo IV del Reglamento, necesitas licencia también intra-UE.','Aunque no esté listado, revisa la cláusula catch-all (arts. 4 y 5) si conoces o sospechas un uso final militar.']
@@ -198,7 +207,9 @@ ml2:{q:'¿Qué tipo de arma o elemento?',o:[
  {l:'Lanzador portátil de proyectiles con cable (≤ 500 m)',r:R('I.1','ML2.f','Lanzadores portátiles de proyectiles cautivos',['Subapartado reciente: verifica la letra en el anexo vigente.'])}]},
 
 mun:{q:'¿Qué es?',o:[
- {l:'Munición para armas de ML1, ML2 o ML12',r:R('I.1','ML3.a','Municiones')},
+ {l:'Munición para armas portátiles (calibre ≤ 12,7 mm)',d:'Fusil, ametralladora, pistola…',r:{...R('I.1','ML3.a','Municiones'),fa:'p'}},
+ {l:'Munición para armas pesadas (calibre > 12,7 mm)',d:'Cañón, mortero, obús, lanzagranadas…',r:{...R('I.1','ML3.a','Municiones'),fa:'h'}},
+ {l:'Munición para armas de energía cinética',d:'Cañones electromagnéticos y similares: lanzan proyectiles a muy alta velocidad sin explosivo',r:R('I.1','ML3.a','Municiones')},
  {l:'Espoleta o graduador de espoletas',r:R('I.1','ML3.b','Dispositivos de graduación de espoletas')},
  {l:'Bomba, torpedo, cohete, misil, mina, granada o carga de demolición',r:R('I.1','ML4.a','Bombas, torpedos, cohetes, misiles y otros artefactos explosivos',['Incluye artificios pirotécnicos militares y sus simuladores.'])},
  {l:'Equipo de manejo, lanzamiento, colocación, detonación o desactivación',d:'Incluye C-IED',r:R('I.1','ML4.b','Equipos para artefactos de ML4.a o IED')},
@@ -396,8 +407,12 @@ dug:{q:'¿Qué tipo de producto?',o:[
  {l:'D · Software',dg:'D'},
  {l:'E · Tecnología',dg:'E'}]},
 
-imp:{q:'¿Qué vas a importar o introducir?',o:[
- {l:'Arma, munición, vehículo, aeronave, buque, repuesto u otro equipo',d:'Se clasifica como en la exportación (artículo ML) y se indica si la importación necesita licencia',g:'reg',set:{imp:1}},
+imp:{q:'¿De dónde viene la mercancía?',h:'Cambia si necesitas licencia española: desde la UE la transferencia la autoriza el país de origen, salvo excepciones.',o:[
+ {l:'De fuera de la UE',d:'Importación',g:'imp2',set:{imp:1,ue:0}},
+ {l:'De otro Estado miembro de la UE',d:'Introducción',g:'imp2',set:{imp:1,ue:1}}]},
+
+imp2:{q:'¿Qué vas a importar o introducir?',o:[
+ {l:'Arma, munición, vehículo, aeronave, buque, repuesto u otro equipo',d:'Se clasifica como en la exportación (artículo ML) y se indica si necesita licencia española',g:'reg'},
  {l:'Tubo intensificador de imagen o sensor infrarrojo',r:R('III.2','Punto 2','Tubos intensificadores y sensores IR (importación)')},
  {l:'Material nuclear',r:R('III.3','Nuclear','Uranio natural y materiales fisionables especiales')},
  {l:'Químico de las listas 1–3 de la CAQ',r:R('III.3','Químicos CAQ','Productos químicos de la Convención de Armas Químicas')},
@@ -420,9 +435,9 @@ const stage=$('stage');
 
 function render(){
   const n=N[st.node];
-  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.imp?'<span class="tag">Importación</span>':''}${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
+  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.imp?`<span class="tag">${st.flags.ue?'Introducción desde la UE':'Importación desde fuera de la UE'}</span>`:''}${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
   <h2>${esc(n.q)}</h2>${n.h?`<p class="help">${esc(n.h)}</p>`:''}
-  <div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.l)}${o.d?`<span>${esc(o.d)}</span>`:''}</button>`).join('')}</div>
+  <div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(x(o.l))}${o.d?`<span>${esc(x(o.d))}</span>`:''}</button>`).join('')}</div>
   <div class="nav">${st.hist.length?'<button class="btn" id="back">← Atrás</button><button class="btn" id="reset">Empezar de nuevo</button>':''}</div>`;
   drawTrace();
 }
@@ -474,14 +489,41 @@ function agOf(r){
 }
 function impTxt(r,g){
   if(!st.flags.imp)return '';
-  if(r.a==='I.1'){
-    if(g&&g[0]==='si')return 'Importación: necesita licencia — Anexo III.1, artículo '+g[1];
-    if(g&&g[0]==='rev')return 'Importación: necesita licencia si está en el Anexo III.1, artículo '+g[1]+' (confírmalo)';
-    return 'Importación: no figura en el Anexo III.1; el RD 679/2014 no exige licencia de importación';
+  const ue=st.flags.ue;
+  if(ue){
+    const P='Introducción desde la UE: ';
+    if(r.a==='I.1'){
+      if(/^ML1\.[abc]/.test(r.c))return P+'necesita licencia española — arma de fuego del Anexo I.1 (art. 2.1.b RD 679/2014)';
+      if(/^ML1\.d/.test(r.c))return P+'a confirmar con la SEC — la excepción cubre armas de fuego y su munición; los accesorios no se citan';
+      if(r.c==='ML3.a'&&r.fa==='p')return P+'necesita licencia española — munición de arma de fuego del Anexo I.1 (art. 2.1.b RD 679/2014)';
+      if(r.c==='ML3.a'&&r.fa==='h')return P+'pendiente de confirmar con la SEC — munición de armas pesadas (artillería, mortero): no está claro que sean "armas de fuego"';
+      if(r.c==='ML3.a')return P+'a confirmar con la SEC';
+      if(/^ML15\.[cd]/.test(r.c))return P+'necesita licencia española si incorpora tubos intensificadores o sensores infrarrojos (Anexo III.2)';
+      return P+'no necesita licencia española; basta la licencia de transferencia del país de origen (art. 2.1.b RD 679/2014)';
+    }
+    if(r.a==='II.1')return r.c==='Punto 1'?P+'se rige por el Reglamento de Armas, no por el RD 679/2014 (art. 2.2.b)':P+'necesita licencia española (Anexo III.2)';
+    if(r.a==='III.2')return r.c==='Punto 1'?P+'se rige por el Reglamento de Armas, no por el RD 679/2014 (art. 2.2.b)':P+'necesita licencia española (Anexo III.2)';
+    if(r.a==='III.3'){
+      if(r.c==='Nuclear')return P+'no necesita licencia española; el material nuclear solo la necesita desde fuera de la UE';
+      if(['Químicos CAQ','1A006','5A001.h'].includes(r.c))return P+'necesita licencia española (Anexo III.3)';
+      return P+'a confirmar con la SEC (Anexo III.3)';
+    }
+    if(r.a==='Doble uso')return P+'solo necesitan licencia española los químicos de la CAQ y el material contra artefactos explosivos (1A006, 5A001.h)';
+    if(r.a==='I.2'||r.a==='II.2')return P+'no figura en el Anexo III';
+    return '';
   }
-  if(r.a==='II.1')return 'Importación: Anexo III.2, artículo '+(r.c.includes('2')?'2':'1');
-  if(r.a==='Doble uso')return 'Importación: solo necesita licencia si está en el Anexo III.3 (nuclear, químicos CAQ, biológicos, 1A006, 5A001.h, 1C901, 5A901)';
-  if(r.a==='I.2'||r.a==='II.2')return 'Importación: no figura en el Anexo III';
+  const P='Importación desde fuera de la UE: ';
+  if(r.a==='I.1'){
+    if(g&&g[0]==='si')return P+'necesita licencia española — arma de guerra, Anexo III.1, artículo '+g[1];
+    if(g&&g[0]==='rev')return P+'necesita licencia si está en el Anexo III.1, artículo '+g[1]+' (confírmalo)';
+    if(/^ML15\.[cd]/.test(r.c))return P+'necesita licencia española si incorpora tubos intensificadores o sensores infrarrojos (Anexo III.2)';
+    if(/^ML1\./.test(r.c))return P+'no es arma de guerra; revisa el Anexo III.2 (armas de fuego) y el Reglamento de Armas';
+    return P+'no figura en el Anexo III.1; el RD 679/2014 no exige licencia de importación';
+  }
+  if(r.a==='II.1')return P+'necesita licencia española — Anexo III.2, artículo '+(r.c==='Punto 1'?'1':'2');
+  if(r.a==='III.2'||r.a==='III.3')return P+'necesita licencia española — Anexo '+r.a;
+  if(r.a==='Doble uso')return P+'solo necesita licencia si está en el Anexo III.3 (nuclear, químicos CAQ, biológicos, 1A006, 5A001.h, 1C901, 5A901)';
+  if(r.a==='I.2'||r.a==='II.2')return P+'no figura en el Anexo III';
   return '';
 }
 function agTxt(g){
@@ -494,21 +536,22 @@ function agTxt(g){
 function showResult(r,key){
   const k=key||catKey(r);
   const notes=[...r.n,...(CAT[k]||[])];
-  if(st.flags.comp&&r.a==='I.1')notes.unshift('Si la pieza tiene una función propia (radio, cámara térmica, placa de blindaje, mira), comprueba también su categoría específica (ML5, ML11, ML13, ML15) y aplica la más específica.');
+  if(st.flags.comp&&r.a==='I.1')notes.unshift('Si la pieza tiene una función propia (radio, cámara térmica, placa de blindaje, mira), comprueba también su categoría específica: ML5, ML11, ML13 o ML15. Aplica la más específica.');
   const nac=k==='DU'?(NAC[st.flags.du]||[]):[];
   const label=r.a==='—'?'Resultado':(r.a==='Doble uso'?'Reg. (UE) 2021/821 · Anexo I':'RD 679/2014 · Anexo '+r.a);
   const lg=legal(r),ag=agOf(r),agt=agTxt(ag),imt=impTxt(r,ag);
+  const mm=/^ML(\d+)/.exec(r.c),mlc=mm&&r.a==='I.1'?'ML'+mm[1]+': '+ML[mm[1]]:'';
   const rep=st.flags.comp&&r.a==='I.1'?[
     'Va en el mismo artículo y apartado que el sistema al que se destina: '+lg+'.',
     'Necesita licencia igual que el sistema completo: ser una pieza, o tener poco valor, no cambia la categoría.',
     ag&&ag[0]!=='no'?'Para el documento de control sigue la misma regla que el sistema: si el sistema es arma de guerra, la pieza también lleva CII o CUD.':'Para el documento de control sigue la misma regla que el sistema.',
     'Envíos a otro Estado miembro: comprueba si puedes usar la Licencia Global de Transferencia de Componentes (Anexo V).'
   ].concat(ag&&ag[0]==='si'&&/^[12](\.|$)/.test(ag[1])?['La lista de armas de guerra no menciona expresamente las piezas de los artículos 1 y 2: confírmalo con la SEC si es dudoso.']:[]):[];
-  st.last={...r,label,notes,nac,lg,agt,rep,imt};
+  st.last={...r,label,notes,nac,lg,agt,rep,imt,mlc};
   stage.innerHTML=`<div class="crumb"><span class="tag">Clasificación</span></div>
-  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(r.t)}</p>${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}${agt?`<p class="lg">${esc(agt)}</p>`:''}${imt?`<p class="lg">${esc(imt)}</p>`:''}</div>
-  ${rep.length?`<h3>Qué pasa al ser un repuesto</h3><ul class="notes">${rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${notes.length?`<h3>Comprueba antes de cerrar</h3><ul class="notes">${notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <div class="slab"><small>${esc(label)}</small><div class="code">${esc(r.c)}</div><p>${esc(x(r.t))}</p>${mlc?`<p class="lg">${esc(mlc)}</p>`:''}${lg?`<p class="lg">Pertenece al ${esc(lg)}</p>`:''}${agt?`<p class="lg">${esc(agt)}</p>`:''}${imt?`<p class="lg">${esc(imt)}</p>`:''}</div>
+  ${rep.length?`<h3>Qué pasa al ser un repuesto</h3><ul class="notes">${rep.map(y=>`<li>${esc(x(y))}</li>`).join('')}</ul>`:''}
+  ${notes.length?`<h3>Comprueba antes de cerrar</h3><ul class="notes">${notes.map(y=>`<li>${esc(x(y))}</li>`).join('')}</ul>`:''}
   ${nac.length?`<h3>Controles nacionales en esta categoría</h3><ul class="notes">${nac.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   <div class="nav"><button class="btn pri" id="copy">Copiar ficha</button>${st.hist.length?'<button class="btn" id="back">← Atrás</button>':''}<button class="btn" id="reset">Nueva clasificación</button></div>`;
   drawTrace(r.c);
@@ -517,7 +560,7 @@ function showResult(r,key){
 
 function copyText(){
   const r=st.last;if(!r)return;
-  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.lg?['Pertenece al '+r.lg]:[]),...(r.agt?[r.agt]:[]),...(r.imt?[r.imt]:[]),...(r.rep.length?['','Repuesto:',...r.rep.map(x=>'- '+x)]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
+  const t=[`${r.label}: ${r.c} — ${r.t}`,...(r.mlc?[r.mlc]:[]),...(r.lg?['Pertenece al '+r.lg]:[]),...(r.agt?[r.agt]:[]),...(r.imt?[r.imt]:[]),...(r.rep.length?['','Repuesto:',...r.rep.map(x=>'- '+x)]:[]),'',...st.hist.map(h=>`· ${h.q} → ${h.a}`),...(r.notes.length?['','Notas:',...r.notes.map(x=>'- '+x)]:[]),...(r.nac.length?['','Controles nacionales:',...r.nac.map(x=>'- '+x)]:[])].join('\n');
   const b=$('copy');
   navigator.clipboard.writeText(t).then(()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar ficha',1500)}).catch(()=>{b.textContent='No se pudo copiar'});
 }
@@ -565,6 +608,7 @@ stage.addEventListener('click',e=>{
   else if(b.id==='copy')copyText();
 });
 
+$('gl').innerHTML=Object.entries(ML).map(([k,v])=>`<li><b>ML${k}</b>${esc(v)}</li>`).join('');
 render();drawRecent();
 }
 </script>
