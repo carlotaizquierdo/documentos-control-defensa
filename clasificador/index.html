@@ -26,6 +26,10 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-c
 header h1{font-size:clamp(26px,4vw,40px);font-weight:700}
 header .home{display:inline-block;margin-bottom:10px;color:var(--mut);font-weight:600;text-decoration:none}
 header .home:hover{color:var(--ink)}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0 0;max-width:900px}
+.defs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.defs dt{font-weight:700}.defs dd{margin:2px 0 0;font-size:14px;color:var(--mut)}
+header .hint{margin-top:10px;font-size:14px}
 header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
 #q{width:min(100%,360px);height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:16px}
 #hits{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -40,6 +44,12 @@ header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
       <a class="home" href="../">← Documentos de control</a>
       <h1>Clasificador MD</h1>
       <p>Responde paso a paso y obtén el anexo, la categoría y el subapartado. Cubre los anexos I.1, I.2, II.1, II.2, III.1–III.5 y el doble uso (Reg. UE 2021/821).</p>
+      <dl class="defs">
+        <div><dt>Material de defensa</dt><dd>Productos diseñados o modificados para uso militar, con sus piezas, repuestos, software y tecnología (Anexo I.1). Una pieza igual a la del modelo civil no lo es.</dd></div>
+        <div><dt>Arma de guerra</dt><dd>Parte del material de defensa con más control (Anexo III.1): armas automáticas o de calibre militar, artillería, munición, misiles y vehículos, buques y aeronaves militares, entre otros. Para exportarla se pide CII o CUD.</dd></div>
+        <div><dt>Doble uso</dt><dd>Productos civiles que también pueden tener uso militar (Reg. UE 2021/821).</dd></div>
+      </dl>
+      <p class="hint">No necesitas saber en cuál encaja tu producto: el clasificador lo deduce de tus respuestas.</p>
     </div>
     <input id="q" type="search" placeholder="Buscar directamente: casco, sonar, UAV…" aria-label="Buscar categoría">
   </div>
