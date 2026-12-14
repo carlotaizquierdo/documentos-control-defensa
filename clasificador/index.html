@@ -198,7 +198,9 @@ ml2:{q:'¿Qué tipo de arma o elemento?',o:[
  {l:'Lanzador portátil de proyectiles con cable (≤ 500 m)',r:R('I.1','ML2.f','Lanzadores portátiles de proyectiles cautivos',['Subapartado reciente: verifica la letra en el anexo vigente.'])}]},
 
 mun:{q:'¿Qué es?',o:[
- {l:'Munición para armas de ML1, ML2 o ML12',r:R('I.1','ML3.a','Municiones')},
+ {l:'Munición para armas portátiles (calibre ≤ 12,7 mm)',d:'Fusil, ametralladora, pistola…',r:{...R('I.1','ML3.a','Municiones'),fa:'p'}},
+ {l:'Munición para armas pesadas (calibre > 12,7 mm)',d:'Cañón, mortero, obús, lanzagranadas…',r:{...R('I.1','ML3.a','Municiones'),fa:'h'}},
+ {l:'Munición para armas de energía cinética',r:R('I.1','ML3.a','Municiones')},
  {l:'Espoleta o graduador de espoletas',r:R('I.1','ML3.b','Dispositivos de graduación de espoletas')},
  {l:'Bomba, torpedo, cohete, misil, mina, granada o carga de demolición',r:R('I.1','ML4.a','Bombas, torpedos, cohetes, misiles y otros artefactos explosivos',['Incluye artificios pirotécnicos militares y sus simuladores.'])},
  {l:'Equipo de manejo, lanzamiento, colocación, detonación o desactivación',d:'Incluye C-IED',r:R('I.1','ML4.b','Equipos para artefactos de ML4.a o IED')},
@@ -396,8 +398,12 @@ dug:{q:'¿Qué tipo de producto?',o:[
  {l:'D · Software',dg:'D'},
  {l:'E · Tecnología',dg:'E'}]},
 
-imp:{q:'¿Qué vas a importar o introducir?',o:[
- {l:'Arma, munición, vehículo, aeronave, buque, repuesto u otro equipo',d:'Se clasifica como en la exportación (artículo ML) y se indica si la importación necesita licencia',g:'reg',set:{imp:1}},
+imp:{q:'¿De dónde viene la mercancía?',h:'Cambia si necesitas licencia española: desde la UE la transferencia la autoriza el país de origen, salvo excepciones.',o:[
+ {l:'De fuera de la UE',d:'Importación',g:'imp2',set:{imp:1,ue:0}},
+ {l:'De otro Estado miembro de la UE',d:'Introducción',g:'imp2',set:{imp:1,ue:1}}]},
+
+imp2:{q:'¿Qué vas a importar o introducir?',o:[
+ {l:'Arma, munición, vehículo, aeronave, buque, repuesto u otro equipo',d:'Se clasifica como en la exportación (artículo ML) y se indica si necesita licencia española',g:'reg'},
  {l:'Tubo intensificador de imagen o sensor infrarrojo',r:R('III.2','Punto 2','Tubos intensificadores y sensores IR (importación)')},
  {l:'Material nuclear',r:R('III.3','Nuclear','Uranio natural y materiales fisionables especiales')},
  {l:'Químico de las listas 1–3 de la CAQ',r:R('III.3','Químicos CAQ','Productos químicos de la Convención de Armas Químicas')},
@@ -420,7 +426,7 @@ const stage=$('stage');
 
 function render(){
   const n=N[st.node];
-  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.imp?'<span class="tag">Importación</span>':''}${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
+  stage.innerHTML=`<div class="crumb"><span class="tag">Paso ${st.hist.length+1}</span>${st.flags.imp?`<span class="tag">${st.flags.ue?'Introducción desde la UE':'Importación desde fuera de la UE'}</span>`:''}${st.flags.comp?'<span class="tag">Componente / repuesto</span>':''}</div>
   <h2>${esc(n.q)}</h2>${n.h?`<p class="help">${esc(n.h)}</p>`:''}
   <div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.l)}${o.d?`<span>${esc(o.d)}</span>`:''}</button>`).join('')}</div>
   <div class="nav">${st.hist.length?'<button class="btn" id="back">← Atrás</button><button class="btn" id="reset">Empezar de nuevo</button>':''}</div>`;
@@ -474,14 +480,41 @@ function agOf(r){
 }
 function impTxt(r,g){
   if(!st.flags.imp)return '';
-  if(r.a==='I.1'){
-    if(g&&g[0]==='si')return 'Importación: necesita licencia — Anexo III.1, artículo '+g[1];
-    if(g&&g[0]==='rev')return 'Importación: necesita licencia si está en el Anexo III.1, artículo '+g[1]+' (confírmalo)';
-    return 'Importación: no figura en el Anexo III.1; el RD 679/2014 no exige licencia de importación';
+  const ue=st.flags.ue;
+  if(ue){
+    const P='Introducción desde la UE: ';
+    if(r.a==='I.1'){
+      if(/^ML1\.[abc]/.test(r.c))return P+'necesita licencia española — arma de fuego del Anexo I.1 (art. 2.1.b RD 679/2014)';
+      if(/^ML1\.d/.test(r.c))return P+'a confirmar con la SEC — la excepción cubre armas de fuego y su munición; los accesorios no se citan';
+      if(r.c==='ML3.a'&&r.fa==='p')return P+'necesita licencia española — munición de arma de fuego del Anexo I.1 (art. 2.1.b RD 679/2014)';
+      if(r.c==='ML3.a'&&r.fa==='h')return P+'pendiente de confirmar con la SEC — munición de armas pesadas (artillería, mortero): no está claro que sean "armas de fuego"';
+      if(r.c==='ML3.a')return P+'a confirmar con la SEC';
+      if(/^ML15\.[cd]/.test(r.c))return P+'necesita licencia española si incorpora tubos intensificadores o sensores infrarrojos (Anexo III.2)';
+      return P+'no necesita licencia española; basta la licencia de transferencia del país de origen (art. 2.1.b RD 679/2014)';
+    }
+    if(r.a==='II.1')return r.c==='Punto 1'?P+'se rige por el Reglamento de Armas, no por el RD 679/2014 (art. 2.2.b)':P+'necesita licencia española (Anexo III.2)';
+    if(r.a==='III.2')return r.c==='Punto 1'?P+'se rige por el Reglamento de Armas, no por el RD 679/2014 (art. 2.2.b)':P+'necesita licencia española (Anexo III.2)';
+    if(r.a==='III.3'){
+      if(r.c==='Nuclear')return P+'no necesita licencia española; el material nuclear solo la necesita desde fuera de la UE';
+      if(['Químicos CAQ','1A006','5A001.h'].includes(r.c))return P+'necesita licencia española (Anexo III.3)';
+      return P+'a confirmar con la SEC (Anexo III.3)';
+    }
+    if(r.a==='Doble uso')return P+'solo necesitan licencia española los químicos de la CAQ y el material contra artefactos explosivos (1A006, 5A001.h)';
+    if(r.a==='I.2'||r.a==='II.2')return P+'no figura en el Anexo III';
+    return '';
   }
-  if(r.a==='II.1')return 'Importación: Anexo III.2, artículo '+(r.c.includes('2')?'2':'1');
-  if(r.a==='Doble uso')return 'Importación: solo necesita licencia si está en el Anexo III.3 (nuclear, químicos CAQ, biológicos, 1A006, 5A001.h, 1C901, 5A901)';
-  if(r.a==='I.2'||r.a==='II.2')return 'Importación: no figura en el Anexo III';
+  const P='Importación desde fuera de la UE: ';
+  if(r.a==='I.1'){
+    if(g&&g[0]==='si')return P+'necesita licencia española — arma de guerra, Anexo III.1, artículo '+g[1];
+    if(g&&g[0]==='rev')return P+'necesita licencia si está en el Anexo III.1, artículo '+g[1]+' (confírmalo)';
+    if(/^ML15\.[cd]/.test(r.c))return P+'necesita licencia española si incorpora tubos intensificadores o sensores infrarrojos (Anexo III.2)';
+    if(/^ML1\./.test(r.c))return P+'no es arma de guerra; revisa el Anexo III.2 (armas de fuego) y el Reglamento de Armas';
+    return P+'no figura en el Anexo III.1; el RD 679/2014 no exige licencia de importación';
+  }
+  if(r.a==='II.1')return P+'necesita licencia española — Anexo III.2, artículo '+(r.c==='Punto 1'?'1':'2');
+  if(r.a==='III.2'||r.a==='III.3')return P+'necesita licencia española — Anexo '+r.a;
+  if(r.a==='Doble uso')return P+'solo necesita licencia si está en el Anexo III.3 (nuclear, químicos CAQ, biológicos, 1A006, 5A001.h, 1C901, 5A901)';
+  if(r.a==='I.2'||r.a==='II.2')return P+'no figura en el Anexo III';
   return '';
 }
 function agTxt(g){
